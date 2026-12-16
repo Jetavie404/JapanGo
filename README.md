@@ -1,20 +1,22 @@
 # JapanGo 🇯🇵
 
-JapanGo adalah aplikasi Android untuk belajar bahasa Jepang dengan pendekatan offline-first. Aplikasi dirancang agar materi dan progres belajar dapat digunakan tanpa akun, server, atau koneksi internet.
+JapanGo adalah aplikasi Android untuk belajar bahasa Jepang dengan antarmuka dark Liquid Glass. Aplikasi dirancang offline-first: tanpa akun, backend, atau database online.
 
 > Belajar bahasa Jepang, kapan saja dan di mana saja.
 
 ## Fitur versi 0.3
 
-- **Home:** ringkasan streak, XP, dan pintasan materi.
-- **Learn:** jalur belajar Hiragana, Katakana, Kanji, kosakata, dan tata bahasa.
-- **Practice:** kerangka halaman latihan flashcards, kuis, listening, reading, dan catatan kesalahan.
-- **JLPT Path:** jalur level N5 sampai N1.
-- **Profile:** melihat progres dan mengatur tampilan.
-- **Custom wallpaper:** memilih latar dari galeri perangkat.
-- **Local progress:** streak dan XP disimpan secara lokal.
+- **Liquid Glass UI:** kartu transparan, border halus, dan navigasi bawah berbentuk pill seperti referensi desain.
+- **Home:** ringkasan XP, streak harian, dan pintasan belajar.
+- **Learn:** materi dasar Hiragana, Katakana, kosakata, tata bahasa, dan pengenalan Kanji.
+- **Character chart:** tabel karakter Hiragana dan Katakana dasar beserta cara bacanya.
+- **Practice:** kuis pilihan ganda sederhana untuk latihan membaca karakter dan kosakata.
+- **JLPT Path:** pilihan jalur N5 sampai N1.
+- **Search:** pencarian kategori materi belajar.
+- **Profile & Settings:** memilih wallpaper dari galeri atau mengembalikan latar default.
+- **Local progress:** XP, streak, dan wallpaper disimpan di perangkat.
 
-**Status pengembangan:** beberapa halaman belajar dan latihan masih berupa kerangka tampilan/navigasi. Materi interaktif, audio, kuis, evaluasi, dan achievement akan ditambahkan secara bertahap.
+**Catatan:** versi 0.3 merupakan fondasi pembelajaran. Materi Kanji, grammar, dan kosakata masih berupa contoh pengantar; belum merupakan kurikulum lengkap JLPT. Audio, latihan menulis, listening, reading, flashcards adaptif, dan achievement lanjutan masih dalam roadmap.
 
 ## Informasi aplikasi
 
@@ -27,24 +29,23 @@ JapanGo adalah aplikasi Android untuk belajar bahasa Jepang dengan pendekatan of
 | Target SDK | 35 |
 | Bahasa | Kotlin |
 | UI | Jetpack Compose |
-| Penyimpanan progres | SharedPreferences |
+| Penyimpanan | SharedPreferences dan URI wallpaper lokal |
 | Backend / database online | Tidak ada |
 
 ## Download APK
 
-Build APK otomatis dijalankan oleh GitHub Actions setiap ada push ke branch `main`.
+APK dibangun otomatis melalui GitHub Actions setiap ada push ke branch `main`.
 
 1. Buka tab **Actions** di repository.
-2. Pilih workflow **Android APK** dengan status berhasil.
+2. Pilih workflow **Android APK** yang berhasil.
 3. Buka workflow run terbaru.
 4. Unduh artifact **JapanGo-v0.3** pada bagian Artifacts.
 
-Nama file APK: `JapanGo-v0.3.apk`.
+Nama file artifact: `JapanGo-v0.3.apk`.
 
 ## Build dari source
 
-### Persyaratan
-
+Persyaratan:
 - JDK 17
 - Android SDK Platform 35
 - Gradle 8.9
@@ -62,7 +63,7 @@ Build APK debug:
 gradle --no-daemon assembleDebug
 ```
 
-Hasil build standar tersedia di:
+APK standar tersedia di:
 
 ```
 app/build/outputs/apk/debug/app-debug.apk
@@ -84,30 +85,30 @@ JapanGo/
 └── settings.gradle.kts
 ```
 
-## Privasi dan penyimpanan
+## Privasi & penyimpanan
 
-- Tidak ada login atau registrasi.
-- Tidak ada backend maupun database online.
-- Progres belajar disimpan pada perangkat.
-- Wallpaper berasal dari gambar yang dipilih pengguna.
+- Tidak memerlukan login atau registrasi.
+- Tidak menggunakan backend atau database online.
+- XP dan streak disimpan di penyimpanan lokal aplikasi.
+- Wallpaper dipilih melalui pemilih dokumen Android dan disimpan sebagai URI lokal.
 - Menghapus data aplikasi atau uninstall dapat menghapus progres lokal.
 
 ## Roadmap
 
-- [ ] Materi Hiragana dan Katakana interaktif.
-- [ ] Latihan menulis dan pengenalan karakter.
-- [ ] Kosakata dan Kanji berdasarkan JLPT.
-- [ ] Materi tata bahasa dengan contoh kalimat.
-- [ ] Flashcards dan pengulangan terjadwal.
-- [ ] Kuis dengan penilaian dan pembahasan.
-- [ ] Listening dengan audio lokal.
-- [ ] Reading dan pemahaman bacaan.
-- [ ] Statistik belajar yang lebih lengkap.
-- [ ] Achievement dan sistem level.
+- [ ] Kurikulum Hiragana dan Katakana lengkap dengan dakuten, handakuten, dan kombinasi.
+- [ ] Audio pelafalan offline.
+- [ ] Latihan menulis karakter.
+- [ ] Vocabulary dan Kanji bertingkat JLPT dengan contoh.
+- [ ] Grammar N5–N1 yang terstruktur.
+- [ ] Kuis dengan skor, pembahasan, dan bank soal.
+- [ ] Flashcards dengan pengulangan terjadwal.
+- [ ] Listening dan reading dengan materi offline.
+- [ ] Achievement, level, dan statistik belajar.
+- [ ] Backup dan restore progres lokal.
 
 ## Kontribusi
 
-Bug report, saran, dan kontribusi dapat dikirim melalui GitHub Issues atau Pull Requests.
+Saran, laporan bug, dan kontribusi dapat diajukan melalui GitHub Issues atau Pull Requests.
 
 ## Lisensi
 
