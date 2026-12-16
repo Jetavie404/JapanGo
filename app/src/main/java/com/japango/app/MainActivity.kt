@@ -247,7 +247,7 @@ private fun LearnScreen(onOpen: (String) -> Unit) {
                     Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
                         Text(item[0], color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Text(item[1], color = Pink, fontSize = 12.sp)
-                        Text(item.third, color = Muted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(item[2], color = Muted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     Icon(Icons.Rounded.ChevronRight, null, tint = Muted)
                 }
