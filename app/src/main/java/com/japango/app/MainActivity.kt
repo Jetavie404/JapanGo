@@ -36,7 +36,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.LocalTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -111,8 +110,10 @@ private fun JapanGoApp(context: Context) {
         prefs.edit().putInt("xp", xp).putInt("total_lessons", totalLessons).apply()
     }
 
-    MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Ink, surface = Panel, onSurface = White)) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = JapanGoFont)) {
+    MaterialTheme(
+        colorScheme = darkColorScheme(primary = Accent, background = Ink, surface = Panel, onSurface = White),
+        typography = Typography(defaultFontFamily = JapanGoFont)
+    ) {
         Box(Modifier.fillMaxSize().background(Ink)) {
             if (wallpaper != null) {
                 AsyncImage(model = wallpaper, contentDescription = "Wallpaper JapanGo", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
