@@ -1,6 +1,7 @@
 package com.japango.app
 
 import android.content.Context
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,19 +32,22 @@ private val StudyBlue = Color(0xFF7C8CFF)
 @Composable
 private fun StudyCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
         color = StudyPanel,
-        shape = RoundedCornerShape(21.dp),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = .14f)),
-        shadowElevation = 6.dp
-    ) { Column(Modifier.padding(15.dp), content = content) }
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = .18f)),
+        shadowElevation = 9.dp
+    ) { Column(Modifier.padding(16.dp), content = content) }
 }
 
 @Composable
 private fun StudyHeader(title: String, subtitle: String) {
     Column(Modifier.padding(bottom = 8.dp)) {
-        Text(title, color = StudyWhite, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = StudyWhite, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
         Text(subtitle, color = StudyMuted, fontSize = 12.sp)
+        Spacer(Modifier.height(9.dp))
+        Box(Modifier.width(42.dp).height(3.dp).clip(RoundedCornerShape(8.dp))
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(StudyBlue, StudyPink))))
     }
 }
 
@@ -190,10 +194,10 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
     val questions = remember(level) {
         val all = mutableListOf<RandomQuestion>()
         val vocab = StudyData.vocabulary(context, level)
-        vocab.filter { it.meanings.isNotEmpty() && it.meanings.first() != "Arti belum tersedia" }.forEach { item ->
+        vocab.filter { it.meanings.isNotEmpty() && it.meanings.first() != "Makna belum diterjemahkan" }.forEach { item ->
             val answer = item.meanings.first()
             val distractors = vocab.mapNotNull { it.meanings.firstOrNull() }
-                .filter { it.isNotBlank() && it != "Arti belum tersedia" && it != answer }
+                .filter { it.isNotBlank() && it != "Makna belum diterjemahkan" && it != answer }
                 .distinct()
                 .shuffled()
                 .take(3)
@@ -203,7 +207,7 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
             }
         }
         val kanji = StudyData.kanji(context, level)
-        kanji.filter { it.meanings.isNotEmpty() && it.meanings.first() != "Arti belum tersedia" }.forEach { item ->
+        kanji.filter { it.meanings.isNotEmpty() && it.meanings.first() != "Makna belum diterjemahkan" }.forEach { item ->
             val answer = item.meanings.first()
             val distractors = kanji.mapNotNull { it.meanings.firstOrNull() }
                 .filter { it.isNotBlank() && it != answer }
@@ -224,7 +228,7 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
     var finished by remember(level) { mutableStateOf(false) }
     val current = questions.getOrNull(index)
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { StudyHeader("Latihan Acak", "10 soal pilihan dari materi $level") }
+        item { StudyHeader("Latihan Acak", "10 soal acak dari materi $level") }
         if (finished) {
             item {
                 StudyCard {
@@ -237,7 +241,7 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
                 }
             }
         } else if (current == null) {
-            item { StudyCard { Text("Materi latihan belum tersedia. Periksa paket materi offline.", color = StudyWhite) } }
+            item { StudyCard { Text("Belum ada soal untuk tingkat ini. Periksa kembali paket materi offline.", color = StudyWhite) } }
         } else {
             item {
                 StudyCard {
