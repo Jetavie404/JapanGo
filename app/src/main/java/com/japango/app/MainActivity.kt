@@ -34,6 +34,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.LocalTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,6 +51,7 @@ private val Accent = Color(0xFF7C8CFF)
 private val Pink = Color(0xFFFF78B7)
 private val Muted = Color(0xFFA6AEC2)
 private val White = Color(0xFFF7F8FF)
+private val JapanGoFont = FontFamily(Font(R.font.nunito))
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,6 +112,7 @@ private fun JapanGoApp(context: Context) {
     }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Ink, surface = Panel, onSurface = White)) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = JapanGoFont)) {
         Box(Modifier.fillMaxSize().background(Ink)) {
             if (wallpaper != null) {
                 AsyncImage(model = wallpaper, contentDescription = "Wallpaper JapanGo", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -175,11 +180,11 @@ private fun BottomGlassNav(tab: String, onSelect: (String) -> Unit, onSearch: ()
             shadowElevation = 16.dp
         ) {
             Row(Modifier.padding(horizontal = 4.dp, vertical = 5.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                NavItem("Home", Icons.Rounded.Home, tab == "Home", onSelect)
-                NavItem("Learn", Icons.Rounded.MenuBook, tab == "Learn" || tab == "Lesson", onSelect)
-                NavItem("Practice", Icons.Rounded.PlayCircle, tab == "Practice", onSelect)
-                NavItem("JLPT", Icons.Rounded.School, tab == "JLPT", onSelect)
-                NavItem("Profile", Icons.Rounded.Person, tab == "Profile", onSelect)
+                NavItem("Home", "Beranda", Icons.Rounded.Home, tab == "Home", onSelect)
+                NavItem("Learn", "Belajar", Icons.Rounded.MenuBook, tab == "Learn" || tab == "Lesson", onSelect)
+                NavItem("Practice", "Latihan", Icons.Rounded.PlayCircle, tab == "Practice", onSelect)
+                NavItem("JLPT", "JLPT", Icons.Rounded.School, tab == "JLPT", onSelect)
+                NavItem("Profile", "Profil", Icons.Rounded.Person, tab == "Profile", onSelect)
             }
         }
         Surface(
@@ -195,11 +200,11 @@ private fun BottomGlassNav(tab: String, onSelect: (String) -> Unit, onSearch: ()
 }
 
 @Composable
-private fun RowScope.NavItem(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, onSelect: (String) -> Unit) {
+private fun RowScope.NavItem(key: String, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, onSelect: (String) -> Unit) {
     Column(
         Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
             .background(if (selected) Brush.verticalGradient(listOf(Color(0x777D8CFF), Color(0x443B4B91))) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)))
-            .clickable { onSelect(label) }.padding(vertical = 8.dp),
+            .clickable { onSelect(key) }.padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -218,7 +223,7 @@ private fun HomeScreen(streak: Int, xp: Int, completed: Boolean, onLearn: () -> 
                     Text("JapanGo", color = White, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Perjalanan belajarmu dimulai di sini.", color = Muted, fontSize = 12.sp)
                 }
-                GlassPill { Text("日本", color = Pink, fontSize = 25.sp, fontWeight = FontWeight.Bold) }
+                GlassPill { AsyncImage(model = "file:///android_asset/images/japango_logo.webp", contentDescription = "Logo JapanGo", modifier = Modifier.size(42.dp), contentScale = ContentScale.Fit) }
             }
         }
         item {
@@ -265,9 +270,9 @@ private fun HomeScreen(streak: Int, xp: Int, completed: Boolean, onLearn: () -> 
         item {
             SectionHeading("Latihan cepat", "Asah kemampuanmu setiap hari")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SmallAction("あ", "Characters", Modifier.weight(1f), onLearn)
-                SmallAction("文", "Grammar", Modifier.weight(1f), onLearn)
-                SmallAction("問", "Quiz", Modifier.weight(1f), onPractice)
+                SmallAction(Icons.Rounded.MenuBook, "Aksara", Modifier.weight(1f), onLearn)
+                SmallAction(Icons.Rounded.Translate, "Tata Bahasa", Modifier.weight(1f), onLearn)
+                SmallAction(Icons.Rounded.PlayCircle, "Kuis", Modifier.weight(1f), onPractice)
             }
         }
         item {
@@ -520,7 +525,7 @@ private fun ProfileScreen(
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         Text("Pengaturan", color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text("Wallpaper, tampilan, dan preferensi", color = Muted, fontSize = 11.sp)
+                        Text("Latar, tampilan, dan preferensi", color = Muted, fontSize = 11.sp)
                     }
                     Icon(Icons.Rounded.ChevronRight, null, tint = Muted)
                 }
@@ -566,18 +571,18 @@ private fun SettingsScreen(hasWallpaper: Boolean, onPick: () -> Unit, onReset: (
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Wallpaper, null, tint = Pink)
-                    Text("Wallpaper", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
+                    Text("Latar belakang", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
                 }
-                Text("Pilih gambar dari galeri HP untuk latar aplikasi. Gambar tidak diunggah ke server.", color = Muted, fontSize = 12.sp)
+                Text("Pilih gambar dari galeri ponsel untuk latar aplikasi. Gambar tetap tersimpan di perangkat.", color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(12.dp))
                 GlassButton(if (hasWallpaper) "Ganti wallpaper" else "Pilih wallpaper", onPick)
-                if (hasWallpaper) TextButton(onClick = onReset) { Text("Gunakan wallpaper bawaan", color = Pink) }
+                if (hasWallpaper) TextButton(onClick = onReset) { Text("Gunakan latar bawaan", color = Pink) }
             }
         }
         item {
             GlassCard {
                 Text("Tampilan", color = White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Text("Tema Dark Liquid Glass aktif. Opsi warna aksen dan tingkat blur dapat ditambahkan pada pembaruan berikutnya.", color = Muted, fontSize = 12.sp)
+                Text("Tema Liquid Glass gelap sedang aktif. Pengaturan warna dan efek dapat dikembangkan pada pembaruan berikutnya.", color = Muted, fontSize = 12.sp)
             }
         }
         item {
@@ -646,9 +651,10 @@ private fun StatTile(title: String, value: String, icon: String, modifier: Modif
 }
 
 @Composable
-private fun SmallAction(symbol: String, title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun SmallAction(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     GlassCard(modifier.clickable { onClick() }) {
-        Text(symbol, color = Pink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Icon(icon, contentDescription = null, tint = Pink, modifier = Modifier.size(25.dp))
+        Spacer(Modifier.height(5.dp))
         Text(title, color = White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }
