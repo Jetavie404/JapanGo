@@ -230,23 +230,23 @@ private fun HomeScreen(streak: Int, xp: Int, completed: Boolean, onLearn: () -> 
 @Composable
 private fun LearnScreen(onOpen: (String) -> Unit) {
     val courses = listOf(
-        Triple("Hiragana", "ひらがな", "46 basic characters and sound combinations", "あ"),
-        Triple("Katakana", "カタカナ", "Characters used for foreign words and names", "ア"),
-        Triple("Vocabulary", "語彙", "Everyday Japanese words with meanings", "語"),
-        Triple("Grammar", "文法", "Sentence patterns and useful examples", "文"),
-        Triple("Kanji", "漢字", "Meaning and readings of common kanji", "漢")
+        listOf("Hiragana", "ひらがな", "46 basic characters and sound combinations", "あ"),
+        listOf("Katakana", "カタカナ", "Characters used for foreign words and names", "ア"),
+        listOf("Vocabulary", "語彙", "Everyday Japanese words with meanings", "語"),
+        listOf("Grammar", "文法", "Sentence patterns and useful examples", "文"),
+        listOf("Kanji", "漢字", "Meaning and readings of common kanji", "漢")
     )
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
         item { PageTitle("Learn Japanese", "Choose a topic and study step by step") }
         items(courses) { item ->
-            GlassCard(Modifier.clickable { onOpen(item.first) }) {
+            GlassCard(Modifier.clickable { onOpen(item[0]) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(56.dp).clip(RoundedCornerShape(17.dp)).background(Color(0x447C8CFF)), contentAlignment = Alignment.Center) {
-                        Text(item.third.take(0) + item.fourth, color = White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        Text(item[2].take(0) + item[3], color = White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
-                        Text(item.first, color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                        Text(item.second, color = Pink, fontSize = 12.sp)
+                        Text(item[0], color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text(item[1], color = Pink, fontSize = 12.sp)
                         Text(item.third, color = Muted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     Icon(Icons.Rounded.ChevronRight, null, tint = Muted)
@@ -270,7 +270,6 @@ private fun LessonScreen(title: String, onBack: () -> Unit, onComplete: () -> Un
         "ら" to "ra", "り" to "ri", "る" to "ru", "れ" to "re", "ろ" to "ro",
         "わ" to "wa", "を" to "wo", "ん" to "n"
     )
-    val katakana = kana.map { (c, r) -> (c.code + 96).toChar().toString() to r }
     val isKana = title == "Hiragana" || title == "Katakana"
     val vocab = listOf("こんにちは" to "konnichiwa • halo", "ありがとう" to "arigatou • terima kasih", "水" to "みず / mizu • air", "猫" to "ねこ / neko • kucing", "学生" to "がくせい / gakusei • pelajar")
     val grammar = listOf("A は B です" to "Pola kalimat dasar: A adalah B.", "A の B" to "の menunjukkan kepemilikan atau hubungan.", "A を たべます" to "を menandai objek yang dikenai tindakan.")
