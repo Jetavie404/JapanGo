@@ -18,13 +18,68 @@ data class GrammarEntry(
 )
 
 object StudyData {
+    private val idMeanings = mapOf(
+        "above" to "di atas", "heavens" to "langit", "heaven" to "langit", "sky" to "langit",
+        "you" to "kamu", "to forget" to "melupakan", "forget" to "lupa", "why" to "mengapa",
+        "want" to "ingin", "milk" to "susu", "hotel" to "hotel", "cup" to "cangkir",
+        "place" to "tempat", "hundred" to "seratus", "north" to "utara",
+        "day" to "hari", "sun" to "matahari", "japan" to "Jepang", "country" to "negara",
+        "person" to "orang", "year" to "tahun", "one" to "satu", "two" to "dua",
+        "three" to "tiga", "four" to "empat", "five" to "lima", "six" to "enam",
+        "seven" to "tujuh", "eight" to "delapan", "nine" to "sembilan", "ten" to "sepuluh",
+        "large" to "besar", "big" to "besar", "small" to "kecil", "book" to "buku",
+        "water" to "air", "fire" to "api", "tree" to "pohon", "wood" to "kayu",
+        "mountain" to "gunung", "river" to "sungai", "moon" to "bulan", "month" to "bulan",
+        "time" to "waktu", "hour" to "jam", "minute" to "menit", "money" to "uang",
+        "person; people" to "orang", "woman" to "perempuan", "man" to "laki-laki",
+        "child" to "anak", "student" to "murid", "teacher" to "guru", "school" to "sekolah",
+        "car" to "mobil", " train" to "kereta", " train" to "kereta", "food" to "makanan",
+        "eat" to "makan", "drink" to "minum", "to eat" to "makan", "to drink" to "minum",
+        "to meet" to "bertemu", "meet" to "bertemu", "blue" to "biru", "red" to "merah",
+        "white" to "putih", "black" to "hitam", "green" to "hijau", "good" to "baik",
+        "bad" to "buruk", "new" to "baru", "old" to "lama", "hot" to "panas",
+        "cold" to "dingin", "beautiful" to "indah", "beautiful; clean" to "indah; bersih",
+        "to go" to "pergi", "to come" to "datang", "to see" to "melihat",
+        "to read" to "membaca", "to write" to "menulis", "to buy" to "membeli",
+        "to sell" to "menjual", "to speak" to "berbicara", "to listen" to "mendengarkan",
+        "to hear" to "mendengar", "to learn" to "belajar", "to study" to "belajar",
+        "to work" to "bekerja", "to sleep" to "tidur", "to wake up" to "bangun",
+        "to run" to "berlari", "to wait" to "menunggu", "to use" to "menggunakan",
+        "to make" to "membuat", "to do" to "melakukan", "to have" to "memiliki",
+        "to exist" to "ada", "existence" to "keberadaan", "inside" to "di dalam",
+        "middle" to "tengah", "outside" to "di luar", "before" to "sebelum",
+        "after" to "sesudah", "front" to "depan", "back" to "belakang",
+        "left" to "kiri", "right" to "kanan", "east" to "timur", "south" to "selatan",
+        "west" to "barat", "language" to "bahasa", "Japanese language" to "bahasa Jepang",
+        "name" to "nama", "mother" to "ibu", "father" to "ayah", "friend" to "teman",
+        "family" to "keluarga", "every day" to "setiap hari", "today" to "hari ini",
+        "tomorrow" to "besok", "yesterday" to "kemarin", "morning" to "pagi",
+        "night" to "malam", "evening" to "sore", "rain" to "hujan", "snow" to "salju",
+        "flower" to "bunga", "grass" to "rumput", "ear" to "telinga", "eye" to "mata",
+        "mouth" to "mulut", "hand" to "tangan", "foot" to "kaki", "heart" to "hati",
+        "electricity" to "listrik", "train" to "kereta", "station" to "stasiun",
+        "company" to "perusahaan", "work" to "pekerjaan", "question" to "pertanyaan",
+        "answer" to "jawaban", "counter for days" to "kata penghitung hari",
+        "counter for years" to "kata penghitung tahun", "present" to "hadiah; saat ini",
+        "main" to "utama", "origin" to "asal", "true" to "benar", "real" to "nyata"
+    )
+
+    fun translateMeaning(value: String): String {
+        val clean = value.trim()
+        return idMeanings[clean.lowercase()] ?: when {
+            clean.startsWith("to ") -> "melakukan: " + clean.removePrefix("to ")
+            clean.startsWith("counter for ") -> "kata penghitung " + clean.removePrefix("counter for ")
+            else -> "Arti: $clean"
+        }
+    }
+
     private fun strings(array: JSONArray?): List<String> =
         if (array == null) emptyList() else (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
 
     fun kanji(context: Context, level: String): List<KanjiEntry> = read(context, "jlpt/kanji/${level.lowercase()}.json") { a ->
         (0 until a.length()).mapNotNull { i ->
             val o = a.optJSONObject(i) ?: return@mapNotNull null
-            KanjiEntry(o.optString("character"), level, strings(o.optJSONArray("meanings")),
+            KanjiEntry(o.optString("character"), level, strings(o.optJSONArray("meanings")).map(::translateMeaning),
                 strings(o.optJSONArray("onyomi")), strings(o.optJSONArray("kunyomi")),
                 o.optInt("strokes"), strings(o.optJSONArray("words")).take(5))
         }
