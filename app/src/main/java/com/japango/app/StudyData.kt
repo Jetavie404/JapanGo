@@ -264,26 +264,214 @@ object StudyData {
         "horrible" to "mengerikan", "get thin" to "menjadi kurus"
     )
 
+    private val extraMeanings = mapOf(
+        "to walk" to "berjalan kaki", "walk" to "berjalan; jalan kaki", "walking" to "berjalan kaki",
+        "to run" to "berlari", "run" to "berlari; menjalankan", "to stop" to "berhenti; menghentikan",
+        "stop" to "berhenti; tempat pemberhentian", "to start" to "memulai", "start" to "mulai; awal",
+        "to begin" to "memulai", "beginning" to "permulaan", "to finish" to "menyelesaikan",
+        "finish" to "selesai; menyelesaikan", "end" to "akhir; mengakhiri", "ending" to "akhir",
+        "to open" to "membuka", "open" to "terbuka; membuka", "to close" to "menutup",
+        "close" to "dekat; menutup", "to turn" to "berbelok; memutar", "turn" to "belokan; giliran",
+        "to return" to "kembali; mengembalikan", "return" to "kembali; pengembalian",
+        "to change" to "mengubah; berubah", "change" to "perubahan; uang kembalian",
+        "to move" to "bergerak; pindah", "movement" to "pergerakan", "to send" to "mengirim",
+        "send" to "mengirim", "to receive" to "menerima", "receive" to "menerima",
+        "to give" to "memberi", "to take" to "mengambil", "take" to "mengambil; membawa",
+        "to put" to "meletakkan; menaruh", "put" to "meletakkan; menaruh",
+        "to stand" to "berdiri", "stand" to "berdiri; tempat berdiri", "to sit" to "duduk",
+        "sit" to "duduk", "to enter" to "masuk", "entrance" to "pintu masuk",
+        "to leave" to "pergi; meninggalkan", "departure" to "keberangkatan",
+        "to arrive" to "tiba; sampai", "arrival" to "kedatangan",
+        "to build" to "membangun", "building" to "bangunan; gedung",
+        "to break" to "memecahkan; merusak", "break" to "istirahat; jeda; memecahkan",
+        "to cut" to "memotong", "cut" to "potongan; memotong",
+        "to choose" to "memilih", "choice" to "pilihan", "to decide" to "memutuskan",
+        "decision" to "keputusan", "to think" to "berpikir", "thought" to "pikiran; pemikiran",
+        "to remember" to "mengingat", "remember" to "ingat; mengingat",
+        "to teach" to "mengajar", "to be taught" to "diajar", "to explain" to "menjelaskan",
+        "explanation" to "penjelasan", "to borrow" to "meminjam", "to lend" to "meminjamkan",
+        "to return something" to "mengembalikan sesuatu", "to pay" to "membayar",
+        "payment" to "pembayaran", "to sell" to "menjual", "sale" to "penjualan",
+        "to buy" to "membeli", "purchase" to "pembelian", "to make" to "membuat",
+        "to create" to "menciptakan; membuat", "creation" to "ciptaan; penciptaan",
+        "to use" to "menggunakan", "usage" to "penggunaan", "to wear" to "memakai; mengenakan",
+        "to put on" to "memakai; mengenakan", "to take off" to "melepas",
+        "to wash" to "mencuci", "wash" to "mencuci; cucian", "to clean" to "membersihkan",
+        "cleaning" to "pembersihan; bersih-bersih", "to cook" to "memasak",
+        "cooking" to "memasak; masakan", "to sing" to "menyanyi", "song" to "lagu",
+        "to dance" to "menari", "dance" to "tarian; menari", "to swim" to "berenang",
+        "swimming" to "berenang", "to drive" to "mengemudi", "driving" to "mengemudi",
+        "to ride" to "naik; mengendarai", "ride" to "tumpangan; mengendarai",
+        "to fly" to "terbang", "flight" to "penerbangan", "to fall" to "jatuh",
+        "fall" to "jatuh; musim gugur", "to rise" to "naik; terbit", "rise" to "kenaikan; terbit",
+        "to grow" to "tumbuh; membesarkan", "growth" to "pertumbuhan",
+        "to die" to "meninggal; mati", "death" to "kematian", "to be born" to "dilahirkan",
+        "to live" to "hidup; tinggal", "living" to "kehidupan", "to love" to "mencintai; menyukai",
+        "love" to "cinta; kasih sayang", "to hate" to "membenci", "hate" to "kebencian",
+        "to worry" to "khawatir", "worry" to "kekhawatiran", "to hope" to "berharap",
+        "hope" to "harapan", "to wish" to "berharap; menginginkan", "wish" to "keinginan; harapan",
+        "to wait" to "menunggu", "waiting" to "menunggu; penantian", "to hurry" to "bergegas",
+        "hurry" to "terburu-buru", "to rest" to "beristirahat", "rest" to "istirahat",
+        "to work" to "bekerja", "worker" to "pekerja", "workplace" to "tempat kerja",
+        "to practice" to "berlatih", "practice" to "latihan; praktik", "to try" to "mencoba",
+        "try" to "mencoba; usaha", "to succeed" to "berhasil", "success" to "keberhasilan",
+        "failure" to "kegagalan", "successful" to "berhasil; sukses",
+        "strong" to "kuat", "strength" to "kekuatan", "weak" to "lemah", "weakness" to "kelemahan",
+        "long" to "panjang; lama", "short" to "pendek; singkat", "wide" to "lebar",
+        "narrow" to "sempit", "thick" to "tebal", "thin" to "tipis", "deep" to "dalam",
+        "shallow" to "dangkal", "heavy" to "berat", "lightweight" to "ringan",
+        "light" to "cahaya; ringan", "darkness" to "kegelapan", "bright" to "terang; cerah",
+        "warmth" to "kehangatan", "coolness" to "kesejukan", "hot" to "panas", "cold" to "dingin",
+        "wet" to "basah", "dry" to "kering", "soft" to "lembut", "hard" to "keras; sulit",
+        "rough" to "kasar", "smooth" to "halus; lancar", "sweet" to "manis", "bitter" to "pahit",
+        "sour" to "asam", "salty" to "asin", "spicy" to "pedas", "fresh" to "segar; baru",
+        "stale" to "basi; tidak segar", "safe" to "aman", "dangerous" to "berbahaya",
+        "healthy" to "sehat", "health" to "kesehatan", "sick" to "sakit",
+        "illness" to "penyakit", "medicine" to "obat", "hospital" to "rumah sakit",
+        "doctor" to "dokter", "patient" to "pasien", "nurse" to "perawat",
+        "weather" to "cuaca", "wind" to "angin", "cloud" to "awan", "cloudy" to "berawan",
+        "sunny" to "cerah", "storm" to "badai", "thunder" to "guntur", "lightning" to "petir",
+        "earthquake" to "gempa bumi", "fire" to "api; kebakaran", "smoke" to "asap",
+        "forest" to "hutan", "wood" to "kayu; hutan", "stone" to "batu", "rock" to "batu; karang",
+        "sand" to "pasir", "soil" to "tanah", "field" to "ladang; bidang", "farm" to "pertanian; ladang",
+        "island" to "pulau", "beach" to "pantai", "lake" to "danau", "sea" to "laut",
+        "river" to "sungai", "waterfall" to "air terjun", "valley" to "lembah",
+        "hill" to "bukit", "mountain" to "gunung", "cave" to "gua",
+        "sky" to "langit", "space" to "ruang; angkasa", "star" to "bintang",
+        "planet" to "planet", "world" to "dunia", "universe" to "alam semesta",
+        "north" to "utara", "south" to "selatan", "east" to "timur", "west" to "barat",
+        "direction" to "arah", "distance" to "jarak", "nearby" to "di dekat; sekitar",
+        "far away" to "jauh", "straight" to "lurus", "corner" to "sudut; pojok",
+        "crossing" to "persimpangan", "intersection" to "perempatan; persimpangan",
+        "road" to "jalan", "path" to "jalur; jalan setapak", "bridge" to "jembatan",
+        "gate" to "gerbang", "door" to "pintu", "window" to "jendela", "wall" to "dinding",
+        "roof" to "atap", "floor" to "lantai", "ceiling" to "langit-langit",
+        "stairs" to "tangga", "staircase" to "tangga", "elevator" to "lift",
+        "entrance" to "pintu masuk", "exit" to "pintu keluar; keluar",
+        "kitchen" to "dapur", "bathroom" to "kamar mandi", "bedroom" to "kamar tidur",
+        "living room" to "ruang keluarga", "garden" to "taman", "yard" to "halaman",
+        "office" to "kantor", "factory" to "pabrik", "library" to "perpustakaan",
+        "museum" to "museum", "theater" to "teater", "cinema" to "bioskop",
+        "restaurant" to "restoran", "shop" to "toko", "store" to "toko",
+        "market" to "pasar", "supermarket" to "supermarket", "bank" to "bank",
+        "post office" to "kantor pos", "police station" to "kantor polisi",
+        "fire station" to "kantor pemadam kebakaran", "airport" to "bandara",
+        "train station" to "stasiun kereta", "bus stop" to "halte bus",
+        "bus" to "bus", "train" to "kereta", "car" to "mobil", "bicycle" to "sepeda",
+        "motorcycle" to "sepeda motor", "airplane" to "pesawat terbang", "ship" to "kapal",
+        "boat" to "perahu", "taxi" to "taksi", "ticket" to "tiket", "fare" to "ongkos",
+        "journey" to "perjalanan", "trip" to "perjalanan; wisata", "travel" to "bepergian",
+        "traffic" to "lalu lintas", "traffic jam" to "kemacetan", "transportation" to "transportasi",
+        "clothes" to "pakaian", "shirt" to "kemeja", "pants" to "celana", "skirt" to "rok",
+        "shoes" to "sepatu", "hat" to "topi", "coat" to "mantel; jaket", "bag" to "tas",
+        "umbrella" to "payung", "wallet" to "dompet", "key" to "kunci", "watch" to "jam tangan",
+        "glasses" to "kacamata", "telephone" to "telepon", "phone" to "telepon",
+        "computer" to "komputer", "camera" to "kamera", "television" to "televisi",
+        "radio" to "radio", "newspaper" to "koran", "magazine" to "majalah",
+        "letter" to "surat; huruf", "email" to "surel; email", "message" to "pesan",
+        "language" to "bahasa", "word" to "kata", "sentence" to "kalimat",
+        "meaning" to "arti; makna", "reading" to "bacaan; membaca", "writing" to "tulisan; menulis",
+        "pronunciation" to "pelafalan", "sound" to "suara; bunyi", "voice" to "suara",
+        "noise" to "kebisingan; suara gaduh", "music" to "musik", "picture" to "gambar",
+        "photograph" to "foto", "painting" to "lukisan", "color" to "warna",
+        "red" to "merah", "blue" to "biru", "yellow" to "kuning", "green" to "hijau",
+        "black" to "hitam", "white" to "putih", "brown" to "cokelat", "purple" to "ungu",
+        "pink" to "merah muda", "orange" to "jingga; oranye", "gray" to "abu-abu",
+        "gold" to "emas", "silver" to "perak", "shape" to "bentuk", "circle" to "lingkaran",
+        "square" to "persegi", "triangle" to "segitiga", "line" to "garis",
+        "number" to "angka; nomor", "figure" to "angka; bentuk", "amount" to "jumlah",
+        "quantity" to "kuantitas; jumlah", "price" to "harga", "cost" to "biaya; harga",
+        "cheap" to "murah", "expensive" to "mahal", "free of charge" to "gratis",
+        "full" to "penuh; kenyang", "empty" to "kosong", "enough" to "cukup",
+        "more" to "lebih banyak", "less" to "lebih sedikit", "almost" to "hampir",
+        "only" to "hanya", "each" to "masing-masing; setiap", "both" to "keduanya",
+        "other" to "lain; yang lain", "same" to "sama", "different" to "berbeda",
+        "similar" to "mirip; serupa", "usual" to "biasa", "ordinary" to "biasa; umum",
+        "special" to "khusus; istimewa", "important" to "penting", "necessary" to "perlu",
+        "possible" to "mungkin; dapat dilakukan", "impossible" to "mustahil",
+        "certain" to "pasti; tertentu", "probably" to "mungkin; barangkali",
+        "perhaps" to "mungkin; barangkali", "always" to "selalu", "often" to "sering",
+        "sometimes" to "kadang-kadang", "rarely" to "jarang", "never" to "tidak pernah",
+        "already" to "sudah", "yet" to "belum; masih", "still" to "masih; tetap",
+        "again" to "lagi; kembali", "together" to "bersama-sama", "alone" to "sendirian",
+        "suddenly" to "tiba-tiba", "immediately" to "segera", "finally" to "akhirnya",
+        "especially" to "terutama; khususnya", "usually" to "biasanya", "actually" to "sebenarnya",
+        "probably" to "mungkin", "exactly" to "tepat; persis", "almost" to "hampir",
+        "however" to "namun; akan tetapi", "therefore" to "oleh karena itu",
+        "although" to "meskipun", "while" to "sementara; ketika", "during" to "selama",
+        "without" to "tanpa", "within" to "di dalam; dalam jangka", "outside" to "di luar",
+        "inside" to "di dalam", "between" to "di antara", "among" to "di antara",
+        "around" to "di sekitar; mengelilingi", "through" to "melalui; menembus",
+        "across" to "menyeberangi; di seberang", "toward" to "menuju; ke arah",
+        "against" to "melawan; terhadap", "according to" to "menurut; berdasarkan",
+        "instead" to "sebagai gantinya", "especially" to "terutama",
+        "counter for flat objects" to "kata penghitung benda pipih",
+        "counter for small animals" to "kata penghitung hewan kecil",
+        "counter for machines" to "kata penghitung mesin", "counter for people" to "kata penghitung orang",
+        "counter for books" to "kata penghitung buku", "counter for buildings" to "kata penghitung gedung",
+        "counter for cups" to "kata penghitung cangkir", "counter for vehicles" to "kata penghitung kendaraan",
+        "counter for long objects" to "kata penghitung benda panjang",
+        "counter for small items" to "kata penghitung benda kecil",
+        "one radical (no.1)" to "radikal nomor 1", "one radical (no. 1)" to "radikal nomor 1",
+        "two radical (no. 7)" to "radikal nomor 7", "eight radical (no. 12)" to "radikal nomor 12",
+        "person radical" to "radikal orang", "water radical" to "radikal air",
+        "hand radical" to "radikal tangan", "heart radical" to "radikal hati",
+        "speech radical" to "radikal ucapan", "fire radical" to "radikal api",
+        "tree radical" to "radikal pohon", "earth radical" to "radikal tanah",
+        "sun radical" to "radikal matahari", "moon radical" to "radikal bulan",
+        "mountain radical" to "radikal gunung", "woman radical" to "radikal perempuan",
+        "child radical" to "radikal anak", "mouth radical" to "radikal mulut",
+        "eye radical" to "radikal mata", "stone radical" to "radikal batu",
+        "metal radical" to "radikal logam", "rain radical" to "radikal hujan",
+        "grass radical" to "radikal rumput", "thread radical" to "radikal benang",
+        "bamboo radical" to "radikal bambu", "clothes radical" to "radikal pakaian",
+        "door radical" to "radikal pintu", "vehicle radical" to "radikal kendaraan",
+        "food radical" to "radikal makanan", "horse radical" to "radikal kuda",
+        "bird radical" to "radikal burung", "fish radical" to "radikal ikan"
+    )
+
+    private fun lookupMeaning(raw: String): String? {
+        val key = raw.trim().lowercase().replace(Regex("\\s+"), " ")
+        if (key.isBlank()) return null
+        val candidates = linkedSetOf(
+            key,
+            key.replace(Regex("\\s*\\([^)]*\\)"), "").trim(),
+            key.removePrefix("to ").trim(),
+            key.removePrefix("the ").trim(),
+            key.removePrefix("a ").trim(),
+            key.removePrefix("an ").trim()
+        )
+        candidates.forEach { candidate ->
+            idMeanings[candidate]?.let { return it }
+            extraMeanings[candidate]?.let { return it }
+        }
+        if (key.startsWith("counter for ")) {
+            val objectName = key.substringAfter("counter for ").trim()
+            val translated = idMeanings[objectName] ?: extraMeanings[objectName]
+            if (translated != null) return "kata penghitung $translated"
+        }
+        if (key.endsWith(" radical")) {
+            val base = key.removeSuffix(" radical")
+            val translated = idMeanings[base] ?: extraMeanings[base]
+            if (translated != null) return "radikal $translated"
+        }
+        return null
+    }
+
     fun translateMeanings(values: List<String>): List<String> {
-        val translated = values.map(::translateMeaning).filter { it != "Arti belum tersedia" }.distinct()
-        return translated.ifEmpty { listOf("Arti belum tersedia") }
+        val translated = values.flatMap { value ->
+            value.split(Regex("\\s*[;,/]\\s*"))
+                .mapNotNull(::lookupMeaning)
+        }.distinct()
+        return translated.ifEmpty { listOf("Makna belum diterjemahkan") }
     }
 
     fun translateMeaning(value: String): String {
-        val clean = value.trim()
-        if (clean.isBlank()) return "Arti belum tersedia"
-        idMeanings[clean.lowercase()]?.let { return it }
-        val parts = clean.split(";").map { it.trim() }.filter { it.isNotBlank() }
-        if (parts.size > 1) {
-            val translated = parts.map { idMeanings[it.lowercase()] ?: return "Arti belum tersedia" }
-            return translated.distinct().joinToString("; ")
-        }
-        if (clean.lowercase().startsWith("counter for ")) {
-            val counter = clean.substringAfter("counter for ").lowercase()
-            val translated = idMeanings[counter] ?: return "Arti belum tersedia"
-            return "kata penghitung $translated"
-        }
-        return "Arti belum tersedia"
+        val translated = value.split(Regex("\\s*[;,/]\\s*"))
+            .mapNotNull(::lookupMeaning)
+            .distinct()
+        return translated.takeIf { it.isNotEmpty() }?.joinToString("; ")
+            ?: "Makna belum diterjemahkan"
     }
 
     fun translateFormation(value: String): String = value
