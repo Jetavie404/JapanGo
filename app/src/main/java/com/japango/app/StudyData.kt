@@ -85,11 +85,19 @@ object StudyData {
 
     fun translateMeaning(value: String): String {
         val clean = value.trim()
-        return idMeanings[clean.lowercase()] ?: when {
-            clean.startsWith("to ") -> "melakukan: " + clean.removePrefix("to ")
-            clean.startsWith("counter for ") -> "kata penghitung " + clean.removePrefix("counter for ")
-            else -> "Terjemahan belum tersedia"
+        if (clean.isBlank()) return "Arti belum tersedia"
+        idMeanings[clean.lowercase()]?.let { return it }
+        val parts = clean.split(";").map { it.trim() }.filter { it.isNotBlank() }
+        if (parts.size > 1) {
+            val translated = parts.map { idMeanings[it.lowercase()] ?: return "Arti belum tersedia" }
+            return translated.distinct().joinToString("; ")
         }
+        if (clean.lowercase().startsWith("counter for ")) {
+            val counter = clean.substringAfter("counter for ").lowercase()
+            val translated = idMeanings[counter] ?: return "Arti belum tersedia"
+            return "kata penghitung $translated"
+        }
+        return "Arti belum tersedia"
     }
 
     fun translateFormation(value: String): String = value
