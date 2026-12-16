@@ -92,6 +92,13 @@ object StudyData {
         }
     }
 
+    fun translateFormation(value: String): String = value
+        .replace("Noun", "Kata benda").replace("Verb", "Kata kerja")
+        .replace("Adjective", "Kata sifat").replace("Plain form", "Bentuk biasa")
+        .replace("Dictionary form", "Bentuk kamus").replace("Te-form", "Bentuk -te")
+        .replace("Past tense", "Bentuk lampau").replace("Negative form", "Bentuk negatif")
+        .replace("です", "です")
+
     private fun strings(array: JSONArray?): List<String> =
         if (array == null) emptyList() else (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
 
@@ -117,7 +124,7 @@ object StudyData {
             val o = a.optJSONObject(i) ?: return@mapNotNull null
             val examples = o.optJSONArray("examples")
             val example = examples?.optJSONObject(0)?.optString("ja").orEmpty()
-            GrammarEntry(o.optString("pattern"), translateMeaning(o.optString("meaning")), o.optString("formation"), level, example)
+            GrammarEntry(o.optString("pattern"), translateMeaning(o.optString("meaning")), translateFormation(o.optString("formation")), level, example)
         }
     }
 
