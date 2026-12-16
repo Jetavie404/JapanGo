@@ -26,15 +26,26 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Download offline JLPT curriculum
+        run: |
+          mkdir -p app/src/main/assets/jlpt/kanji app/src/main/assets/jlpt/vocab app/src/main/assets/jlpt/grammar
+          for level in n5 n4 n3 n2 n1; do
+            for category in kanji vocab grammar; do
+              curl --fail --location --retry 3 "https://raw.githubusercontent.com/evanclan/OpenJLPT/main/data/json/$category/$level.json" --output "app/src/main/assets/jlpt/$category/$level.json"
+            done
+          done
+          curl --fail --location "https://raw.githubusercontent.com/evanclan/OpenJLPT/main/NOTICE.md" --output app/src/main/assets/jlpt/NOTICE-OpenJLPT.md
+          curl --fail --location "https://raw.githubusercontent.com/evanclan/OpenJLPT/main/LICENSE" --output app/src/main/assets/jlpt/LICENSE-OpenJLPT.txt
+
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/JapanGo-v0.3.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/JapanGo-v0.4.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: JapanGo-v0.3
-          path: app/build/outputs/apk/debug/JapanGo-v0.3.apk
+          name: JapanGo-v0.4
+          path: app/build/outputs/apk/debug/JapanGo-v0.4.apk
           if-no-files-found: error
