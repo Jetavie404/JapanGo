@@ -442,39 +442,155 @@ private fun SearchScreen(onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun ProfileScreen(streak: Int, xp: Int, hasWallpaper: Boolean, onPick: () -> Unit, onReset: () -> Unit) {
+private fun ProfileScreen(
+    displayName: String, bio: String, avatar: String?, streak: Int, xp: Int,
+    totalLessons: Int, totalStudyDays: Int,
+    onEdit: (String, String) -> Unit, onAvatar: () -> Unit, onSettings: () -> Unit
+) {
+    var editOpen by remember { mutableStateOf(false) }
+    var draftName by remember(displayName) { mutableStateOf(displayName) }
+    var draftBio by remember(bio) { mutableStateOf(bio) }
+    val level = xp / 100 + 1
+    val levelProgress = (xp % 100) / 100f
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { PageTitle("Settings & Profile", "Customize your JapanGo experience") }
+        item { PageTitle("My Profile", "Your Japanese learning journey") }
         item {
             GlassCard {
-                Text("学習者", color = Pink, fontSize = 34.sp, fontWeight = FontWeight.Black)
-                Text("JapanGo learner", color = White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("$streak day streak  •  $xp XP", color = Muted, fontSize = 13.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(84.dp).clip(CircleShape).background(Color(0x447C8CFF)).clickable { onAvatar() }, contentAlignment = Alignment.Center) {
+                        if (avatar != null) AsyncImage(model = avatar, contentDescription = "Profile photo", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        else Text(displayName.take(1).uppercase(), color = White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
+                        Text(displayName, color = White, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 2)
+                        Text("JapanGo Learner • Level $level", color = Pink, fontSize = 12.sp)
+                        Text(bio, color = Muted, fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
+                    IconButton(onClick = { editOpen = true }) { Icon(Icons.Rounded.Edit, "Edit profile", tint = White) }
+                }
+                Spacer(Modifier.height(10.dp))
+                OutlinedButton(onClick = onAvatar, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, Color.White.copy(alpha = .2f))) {
+                    Icon(Icons.Rounded.AddAPhoto, null, modifier = Modifier.size(17.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Change profile picture")
+                }
+            }
+        }
+        item {
+            GlassCard {
+                Text("LEARNING LEVEL", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Level $level", color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("$xp XP total", color = Pink, fontWeight = FontWeight.Bold)
+                }
+                Row(Modifier.fillMaxWidth().height(9.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f))) {
+                    Box(Modifier.fillMaxWidth(levelProgress).fillMaxHeight().background(Brush.horizontalGradient(listOf(Accent, Pink))))
+                }
+                Text("${xp % 100}/100 XP to next level", color = Muted, fontSize = 11.sp)
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                StatTile("STREAK", "$streak days", "🔥", Modifier.weight(1f))
+                StatTile("TOTAL XP", "$xp", "✦", Modifier.weight(1f))
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                StatTile("LESSONS", "$totalLessons", "📚", Modifier.weight(1f))
+                StatTile("STUDY DAYS", "$totalStudyDays", "🗓", Modifier.weight(1f))
+            }
+        }
+        item {
+            GlassCard(Modifier.clickable { onSettings() }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x447C8CFF)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Settings, null, tint = White)
+                    }
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text("Settings", color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text("Wallpaper, appearance, and preferences", color = Muted, fontSize = 11.sp)
+                    }
+                    Icon(Icons.Rounded.ChevronRight, null, tint = Muted)
+                }
+            }
+        }
+        item {
+            GlassCard {
+                Text("Offline & privacy", color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Profil, foto, streak, XP, dan progres tersimpan secara lokal di perangkat. JapanGo tidak memerlukan akun atau database online.", color = Muted, fontSize = 12.sp)
+            }
+        }
+    }
+    if (editOpen) {
+        AlertDialog(
+            onDismissRequest = { editOpen = false },
+            containerColor = PanelStrong,
+            title = { Text("Edit profile", color = White) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(value = draftName, onValueChange = { draftName = it.take(32) }, label = { Text("Display name") }, singleLine = true)
+                    OutlinedTextField(value = draftBio, onValueChange = { draftBio = it.take(120) }, label = { Text("Description / bio") }, minLines = 2)
+                }
+            },
+            confirmButton = { TextButton(onClick = { onEdit(draftName.ifBlank { "JapanGo Learner" }, draftBio); editOpen = false }) { Text("Save", color = Pink) } },
+            dismissButton = { TextButton(onClick = { editOpen = false }) { Text("Cancel", color = Muted) } }
+        )
+    }
+}
+
+@Composable
+private fun SettingsScreen(hasWallpaper: Boolean, onPick: () -> Unit, onReset: () -> Unit, onBack: () -> Unit) {
+    LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, null, tint = White) }
+                Column {
+                    Text("Settings", color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Text("Personalize your JapanGo app", color = Muted, fontSize = 12.sp)
+                }
             }
         }
         item {
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Wallpaper, null, tint = Pink)
-                    Text("Appearance", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
+                    Text("Wallpaper", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
                 }
-                Text("Choose your own wallpaper from the phone gallery. The image stays on this device.", color = Muted, fontSize = 12.sp)
+                Text("Pilih gambar dari galeri HP untuk latar aplikasi. Gambar tidak diunggah ke server.", color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(12.dp))
-                GlassButton(if (hasWallpaper) "Change wallpaper" else "Choose wallpaper", onPick)
-                if (hasWallpaper) TextButton(onClick = onReset) { Text("Reset wallpaper", color = Muted) }
+                GlassButton(if (hasWallpaper) "Ganti wallpaper" else "Pilih wallpaper", onPick)
+                if (hasWallpaper) TextButton(onClick = onReset) { Text("Gunakan wallpaper bawaan", color = Pink) }
             }
         }
         item {
             GlassCard {
-                Text("Offline & privacy", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("No account, no online database, and no server. Your learning progress and wallpaper are stored locally on this phone.", color = Muted, fontSize = 12.sp)
+                Text("Appearance", color = White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("Tema Dark Liquid Glass aktif. Opsi warna aksen dan tingkat blur dapat ditambahkan pada pembaruan berikutnya.", color = Muted, fontSize = 12.sp)
             }
         }
         item {
             GlassCard {
-                Text("JapanGo v0.3", color = White, fontWeight = FontWeight.Bold)
-                Text("Made for your Japanese learning journey.", color = Muted, fontSize = 12.sp)
+                Text("Storage", color = White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("Data profil dan progres disimpan di perangkat. Menghapus data aplikasi dapat menghapus progres.", color = Muted, fontSize = 12.sp)
             }
+        }
+        item { Text("JapanGo • Version 0.3", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(8.dp)) }
+    }
+}
+
+@Composable
+private fun SplashScreen() {
+    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF171D36), Ink, Color(0xFF29172B)))), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(112.dp).clip(RoundedCornerShape(34.dp)).background(Color(0x337C8CFF)), contentAlignment = Alignment.Center) {
+                Text("日本", color = Pink, fontSize = 48.sp, fontWeight = FontWeight.Black)
+            }
+            Spacer(Modifier.height(20.dp))
+            Text("JapanGo", color = White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Your Japanese journey", color = Muted, fontSize = 13.sp)
+            Spacer(Modifier.height(28.dp))
+            CircularProgressIndicator(color = Accent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
         }
     }
 }
