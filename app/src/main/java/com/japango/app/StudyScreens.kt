@@ -101,7 +101,7 @@ fun StudyLibraryScreen(context: Context, level: String, category: String, onLeve
     val entries = remember(level, category) {
         when (category) {
             "Kanji" -> StudyData.kanji(context, level).map {
-                Triple(it.character, "On: ${it.onyomi.joinToString()} • Kun: ${it.kunyomi.joinToString()}",
+                Triple(it.character, "Bacaan Onyomi: ${it.onyomi.joinToString()} • Kunyomi: ${it.kunyomi.joinToString()}",
                     it.meanings.joinToString(", ") + " • ${it.strokes} strokes • contoh: ${it.words.take(4).joinToString()}")
             }
             "Vocabulary" -> StudyData.vocabulary(context, level).map {
