@@ -7,6 +7,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,6 +62,12 @@ class MainActivity : ComponentActivity() {
 private fun JapanGoApp(context: Context) {
     val prefs = remember { context.getSharedPreferences("japango_local", Context.MODE_PRIVATE) }
     var tab by remember { mutableStateOf("Home") }
+    var showSplash by remember { mutableStateOf(true) }
+    var displayName by remember { mutableStateOf(prefs.getString("display_name", "JapanGo Learner") ?: "JapanGo Learner") }
+    var bio by remember { mutableStateOf(prefs.getString("profile_bio", "Sedang memulai perjalanan belajar bahasa Jepang. 🇯🇵") ?: "") }
+    var avatar by remember { mutableStateOf(prefs.getString("profile_avatar", null)) }
+    var totalLessons by remember { mutableIntStateOf(prefs.getInt("total_lessons", 0)) }
+    var totalStudyDays by remember { mutableIntStateOf(prefs.getInt("total_study_days", 0)) }
     var wallpaper by remember { mutableStateOf(prefs.getString("wallpaper", null)) }
     var streak by remember { mutableIntStateOf(prefs.getInt("streak", 0)) }
     var xp by remember { mutableIntStateOf(prefs.getInt("xp", 0)) }
@@ -67,16 +81,27 @@ private fun JapanGoApp(context: Context) {
             prefs.edit().putString("wallpaper", it.toString()).apply()
         }
     }
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        uri?.let {
+            runCatching { context.contentResolver.takePersistableUriPermission(it, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            avatar = it.toString()
+            prefs.edit().putString("profile_avatar", it.toString()).apply()
+        }
+    }
+    LaunchedEffect(Unit) { delay(1450); showSplash = false }
+
     fun reward(points: Int) {
         val today = LocalDate.now().toString()
         if (lastStudy != today) {
             val yesterday = LocalDate.now().minusDays(1).toString()
             streak = if (lastStudy == yesterday) streak + 1 else 1
             lastStudy = today
-            prefs.edit().putInt("streak", streak).putString("last_study", today).apply()
+            totalStudyDays += 1
+            prefs.edit().putInt("streak", streak).putString("last_study", today).putInt("total_study_days", totalStudyDays).apply()
         }
         xp += points
-        prefs.edit().putInt("xp", xp).apply()
+        totalLessons += 1
+        prefs.edit().putInt("xp", xp).putInt("total_lessons", totalLessons).apply()
     }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Ink, surface = Panel, onSurface = White)) {
@@ -89,21 +114,43 @@ private fun JapanGoApp(context: Context) {
             }
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Box(Modifier.weight(1f)) {
-                    when (tab) {
-                        "Home" -> HomeScreen(streak, xp, lastStudy == LocalDate.now().toString(),
-                            onLearn = { tab = "Learn" }, onPractice = { tab = "Practice" }, onReward = { reward(20) })
-                        "Learn" -> LearnScreen(onOpen = { lesson = it; tab = "Lesson" })
-                        "Lesson" -> LessonScreen(lesson, onBack = { tab = "Learn" }, onComplete = { reward(15); tab = "Learn" })
-                        "Practice" -> PracticeScreen(onReward = { reward(it) })
-                        "JLPT" -> JlptScreen(onOpen = { lesson = it; tab = "Lesson" })
-                        "Search" -> SearchScreen(onOpen = { lesson = it; tab = "Lesson" })
-                        else -> ProfileScreen(streak, xp, wallpaper != null,
-                            onPick = { picker.launch(arrayOf("image/*")) },
-                            onReset = { wallpaper = null; prefs.edit().remove("wallpaper").apply() })
+                    AnimatedContent(
+                        targetState = tab,
+                        transitionSpec = {
+                            (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 18 }) togetherWith
+                                (fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { -it / 24 })
+                        },
+                        label = "JapanGoPageTransition"
+                    ) { page ->
+                        when (page) {
+                            "Home" -> HomeScreen(streak, xp, lastStudy == LocalDate.now().toString(),
+                                onLearn = { tab = "Learn" }, onPractice = { tab = "Practice" }, onReward = { reward(20) })
+                            "Learn" -> LearnScreen(onOpen = { lesson = it; tab = "Lesson" })
+                            "Lesson" -> LessonScreen(lesson, onBack = { tab = "Learn" }, onComplete = { reward(15); tab = "Learn" })
+                            "Practice" -> PracticeScreen(onReward = { reward(it) })
+                            "JLPT" -> JlptScreen(onOpen = { lesson = it; tab = "Lesson" })
+                            "Search" -> SearchScreen(onOpen = { lesson = it; tab = "Lesson" })
+                            "Settings" -> SettingsScreen(wallpaper != null,
+                                onPick = { picker.launch(arrayOf("image/*")) },
+                                onReset = { wallpaper = null; prefs.edit().remove("wallpaper").apply() },
+                                onBack = { tab = "Profile" })
+                            else -> ProfileScreen(displayName, bio, avatar, streak, xp, totalLessons, totalStudyDays,
+                                onEdit = { name, description ->
+                                    displayName = name; bio = description
+                                    prefs.edit().putString("display_name", name).putString("profile_bio", description).apply()
+                                },
+                                onAvatar = { avatarPicker.launch(arrayOf("image/*")) },
+                                onSettings = { tab = "Settings" })
+                        }
                     }
                 }
                 BottomGlassNav(tab, onSelect = { tab = it }, onSearch = { tab = "Search" })
             }
+            androidx.compose.animation.AnimatedVisibility(
+                visible = showSplash,
+                enter = fadeIn(tween(180)),
+                exit = fadeOut(tween(380))
+            ) { SplashScreen() }
         }
     }
 }
