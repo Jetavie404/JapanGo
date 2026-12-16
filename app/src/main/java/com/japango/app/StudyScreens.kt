@@ -59,10 +59,10 @@ fun JlptCatalogScreen(onOpen: (String, String) -> Unit) {
     val kanjiTargets = mapOf("N5" to "±100", "N4" to "±300", "N3" to "±650", "N2" to "±1.000", "N1" to "±2.000")
     val vocabTargets = mapOf("N5" to "±800", "N4" to "±1.500", "N3" to "±3.750", "N2" to "±6.000", "N1" to "±10.000")
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { StudyHeader("JLPT Path", "Kurikulum bertahap N5 sampai N1") }
+        item { StudyHeader("Jalur JLPT", "Kurikulum bertahap dari N5 sampai N1") }
         item {
             StudyCard {
-                Text("Penting: angka adalah estimasi", color = StudyPink, fontWeight = FontWeight.Bold)
+                Text("Catatan jumlah materi", color = StudyPink, fontWeight = FontWeight.Bold)
                 Text("JLPT tidak menerbitkan daftar resmi jumlah Kanji, kosakata, atau grammar sejak revisi 2010. Angka di bawah adalah target belajar yang umum dipakai, bukan batas resmi ujian.", color = StudyMuted, fontSize = 11.sp)
             }
         }
@@ -114,7 +114,7 @@ fun StudyLibraryScreen(context: Context, level: String, category: String, onLeve
     }
     val filtered = entries.filter { it.first.contains(query, true) || it.second.contains(query, true) || it.third.contains(query, true) }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { StudyHeader("$category $level", "${filtered.size} dari ${entries.size} materi tersedia offline") }
+        item { StudyHeader("$category $level", "${filtered.size} dari ${entries.size} materi tersedia tanpa internet") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("N5", "N4", "N3", "N2", "N1").forEach {
@@ -131,10 +131,10 @@ fun StudyLibraryScreen(context: Context, level: String, category: String, onLeve
         }
         item {
             OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Cari karakter, kata, atau arti") }, singleLine = true)
+                placeholder = { Text("Cari kanji, kosakata, atau artinya") }, singleLine = true)
         }
         if (filtered.isEmpty()) item {
-            StudyCard { Text("Data belum tersedia. Pastikan workflow berhasil mengunduh paket materi.", color = StudyWhite) }
+            StudyCard { Text("Materi belum tersedia. Periksa kembali paket materi pada versi aplikasi ini.", color = StudyWhite) }
         }
         items(filtered) { entry ->
             StudyCard {
@@ -167,19 +167,19 @@ fun DailyQuestScreen(onStudy: () -> Unit, onPractice: () -> Unit) {
         ).shuffled(Random(LocalDate.now().toEpochDay())).take(3)
     }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { StudyHeader("Daily Quests", "Tiga misi acak harian") }
+        item { StudyHeader("Misi Harian", "Tiga tantangan pilihan setiap hari") }
         items(quests) { quest ->
             StudyCard {
-                Text("DAILY MISSION", color = StudyPink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("TANTANGAN HARIAN", color = StudyPink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Text(quest.first, color = StudyWhite, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text(quest.second, color = StudyMuted, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
                 Button(onClick = if (quest.third) onPractice else onStudy, modifier = Modifier.fillMaxWidth()) {
-                    Text("Mulai misi")
+                    Text("Mulai tantangan")
                 }
             }
         }
-        item { Text("Misi diacak setiap hari. Penyelesaian dan klaim hadiah akan dihubungkan ke statistik pada tahap berikutnya.", color = StudyMuted, fontSize = 11.sp) }
+        item { Text("Tantangan diperbarui setiap hari. Selesaikan aktivitas untuk mengembangkan kemampuan belajarmu.", color = StudyMuted, fontSize = 11.sp) }
     }
 }
 
@@ -224,25 +224,25 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
     var finished by remember(level) { mutableStateOf(false) }
     val current = questions.getOrNull(index)
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { StudyHeader("Random Practice", "10 soal acak dari bank materi $level") }
+        item { StudyHeader("Latihan Acak", "10 soal pilihan dari materi $level") }
         if (finished) {
             item {
                 StudyCard {
-                    Text("SESI SELESAI", color = StudyPink, fontWeight = FontWeight.Bold)
+                    Text("LATIHAN SELESAI", color = StudyPink, fontWeight = FontWeight.Bold)
                     Text("$score / ${questions.size}", color = StudyWhite, fontSize = 38.sp, fontWeight = FontWeight.Black)
                     Button(onClick = { onReward(score * 5); index = 0; selected = null; checked = false; score = 0; finished = false }) {
-                        Text("Selesai • +${score * 5} XP")
+                        Text("Klaim hadiah • +${score * 5} EXP")
                     }
-                    TextButton(onClick = { index = 0; selected = null; checked = false; score = 0; finished = false }) { Text("Acak soal baru") }
+                    TextButton(onClick = { index = 0; selected = null; checked = false; score = 0; finished = false }) { Text("Buat soal acak baru") }
                 }
             }
         } else if (current == null) {
-            item { StudyCard { Text("Materi latihan belum termuat. Coba lagi setelah build menyertakan dataset offline.", color = StudyWhite) } }
+            item { StudyCard { Text("Materi latihan belum tersedia. Periksa paket materi offline.", color = StudyWhite) } }
         } else {
             item {
                 StudyCard {
                     Text("SOAL ${index + 1} / ${questions.size}", color = StudyPink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    Text("Pilih arti yang paling tepat", color = StudyMuted, fontSize = 12.sp)
+                    Text("Pilih arti dalam bahasa Indonesia yang paling tepat", color = StudyMuted, fontSize = 12.sp)
                     Text(current.prompt, color = StudyWhite, fontSize = 38.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.align(Alignment.CenterHorizontally).padding(17.dp))
                     Text(current.note, color = StudyMuted, fontSize = 10.sp)
@@ -264,7 +264,7 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
                 }, enabled = selected != null || checked, modifier = Modifier.fillMaxWidth()) {
                     Text(if (!checked) "Periksa jawaban" else if (index < questions.lastIndex) "Soal berikutnya" else "Lihat hasil")
                 }
-                if (checked) Text(if (selected == current.answer) "Benar!" else "Jawaban: ${current.answer}", color = if (selected == current.answer) Color(0xFF8EE6B0) else StudyPink)
+                if (checked) Text(if (selected == current.answer) "Tepat! Jawabanmu benar." else "Jawaban: ${current.answer}", color = if (selected == current.answer) Color(0xFF8EE6B0) else StudyPink)
             }
         }
     }
