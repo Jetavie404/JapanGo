@@ -2,7 +2,7 @@
 
 JapanGo adalah aplikasi Android untuk belajar bahasa Jepang dengan desain dark Liquid Glass dan pendekatan offline-first. Setelah APK terpasang, materi belajar tersedia di dalam aplikasi tanpa koneksi internet, login, backend, atau database online.
 
-## Versi 0.4
+## Versi 0.5
 
 ### Kurikulum JLPT N5–N1
 - Bank Kanji, kosakata, dan grammar untuk lima level.
@@ -10,12 +10,15 @@ JapanGo adalah aplikasi Android untuk belajar bahasa Jepang dengan desain dark L
 - Kosakata: tulisan Jepang, bacaan, romaji, dan arti.
 - Grammar: pola, penjelasan, bentuk penggunaan, dan contoh.
 - Pencarian materi dan filter level/kategori.
+- Kamus arti bahasa Indonesia diperluas dengan pencocokan beberapa variasi definisi dan penghilangan arti yang berulang.
 - Kuis acak yang mengambil pertanyaan dari bank Kanji dan kosakata level terpilih.
 - Daily quest: tiga misi dipilih secara acak setiap hari.
 
 ### Aplikasi
 - Splash screen dan transisi halaman.
-- Bottom navigation Liquid Glass.
+- Bottom navigation Liquid Glass dengan label bahasa Indonesia.
+- Tipografi kustom Nunito yang dibundel agar tetap tersedia secara offline.
+- Logo JapanGo digunakan pada splash screen dan area identitas aplikasi.
 - Profil lokal dengan foto, nama, bio, XP, level, streak, dan statistik.
 - Wallpaper dari galeri perangkat.
 - Data profil dan progres tersimpan secara lokal.
@@ -37,6 +40,10 @@ Dataset OpenJLPT yang dibundel pada build ini memuat jumlah berikut per level (b
 
 Satu karakter atau kata dapat muncul sebagai entri pada level yang berbeda sesuai pengelompokan dataset. Jumlah tersebut adalah hitungan dataset OpenJLPT, bukan jumlah resmi yang ditetapkan penyelenggara JLPT.
 
+## Font dan lisensi
+
+Antarmuka menggunakan **Nunito** dari Google Fonts, berlisensi SIL Open Font License 1.1. Salinan lisensi disertakan di `app/src/main/assets/fonts/OFL-Nunito.txt`.
+
 ## Sumber data dan lisensi
 
 Materi JLPT berasal dari **OpenJLPT**: [evanclan/OpenJLPT](https://github.com/evanclan/OpenJLPT), berlisensi **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**. Dataset ini merupakan karya turunan yang menggabungkan sumber seperti Jonathan Waller's JLPT resources, JMdict, KANJIDIC2, dan Tatoeba. File NOTICE dan LICENSE dari sumber disertakan di dalam APK pada `assets/jlpt/`.
@@ -48,7 +55,7 @@ JapanGo bukan produk resmi JLPT dan tidak berafiliasi dengan penyelenggara JLPT.
 | Item | Detail |
 | --- | --- |
 | Nama | JapanGo |
-| Versi | 0.4 |
+| Versi | 0.5 |
 | Application ID | `com.japango.app` |
 | Minimum Android | Android 7.0 (API 24) |
 | Target SDK | 35 |
@@ -65,7 +72,7 @@ APK dibangun melalui GitHub Actions pada setiap push ke branch `main`.
 1. Buka tab Actions di repository.
 2. Pilih workflow Android APK yang berhasil.
 3. Buka workflow run terbaru.
-4. Unduh artifact `JapanGo-v0.4`.
+4. Unduh artifact `JapanGo-debug-apk`.
 
 ## Build dari source
 
