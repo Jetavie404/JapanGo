@@ -223,47 +223,47 @@ private fun HomeScreen(streak: Int, xp: Int, completed: Boolean, onLearn: () -> 
         }
         item {
             GlassCard {
-                Text("YOUR DAILY JOURNEY", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text("PERJALANAN HARIAN", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 Spacer(Modifier.height(7.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("🔥  $streak day streak", color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                        Text("Keep your learning habit alive", color = Muted, fontSize = 12.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Rounded.LocalFireDepartment, null, tint = Pink, modifier = Modifier.size(25.dp)); Spacer(Modifier.width(6.dp)); Text("$streak hari berturut-turut", color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold) }
+                        Text("Terus jaga kebiasaan belajarmu", color = Muted, fontSize = 12.sp)
                     }
-                    Text("✦  $xp XP", color = Pink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("✧  $xp XP", color = Pink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f))) {
                     Box(Modifier.fillMaxWidth(if (completed) 1f else .62f).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(Accent, Pink))))
                 }
-                Text(if (completed) "Daily learning completed" else "Daily goal • 1 short lesson", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(if (completed) "Target belajar hari ini selesai" else "Target harian • 1 pelajaran singkat", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                StatTile("TOTAL XP", xp.toString(), "✦", Modifier.weight(1f))
-                StatTile("STREAK", "$streak days", "🔥", Modifier.weight(1f))
+                StatTile("TOTAL EXP", xp.toString(), "✧", Modifier.weight(1f))
+                StatTile("STREAK", "$streak hari", "◷", Modifier.weight(1f))
             }
         }
         item {
-            SectionHeading("Continue learning", "Pick up where you left off")
+            SectionHeading("Lanjutkan belajar", "Teruskan materi terakhirmu")
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(54.dp).clip(RoundedCornerShape(17.dp)).background(Color(0x447C8CFF)), contentAlignment = Alignment.Center) {
                         Text("あ", color = White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text("Hiragana basics", color = White, fontWeight = FontWeight.Bold)
-                        Text("Japanese writing • Beginner", color = Muted, fontSize = 11.sp)
+                        Text("Dasar Hiragana", color = White, fontWeight = FontWeight.Bold)
+                        Text("Aksara Jepang • Pemula", color = Muted, fontSize = 11.sp)
                     }
                     Icon(Icons.Rounded.ChevronRight, null, tint = White)
                 }
                 Spacer(Modifier.height(12.dp))
-                GlassButton("Start lesson", onLearn)
+                GlassButton("Mulai belajar", onLearn)
             }
         }
         item {
-            SectionHeading("Quick practice", "Build your skills every day")
+            SectionHeading("Latihan cepat", "Asah kemampuanmu setiap hari")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SmallAction("あ", "Characters", Modifier.weight(1f), onLearn)
                 SmallAction("文", "Grammar", Modifier.weight(1f), onLearn)
@@ -272,8 +272,8 @@ private fun HomeScreen(streak: Int, xp: Int, completed: Boolean, onLearn: () -> 
         }
         item {
             GlassCard(Modifier.clickable { onQuests() }) {
-                Text("🎯 Daily Quests", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("Tiga misi acak baru setiap hari", color = Muted, fontSize = 12.sp)
+                Text("Misi Harian", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Tiga tantangan pilihan setiap hari", color = Muted, fontSize = 12.sp)
             }
         }
         item {
@@ -502,14 +502,14 @@ private fun ProfileScreen(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                StatTile("STREAK", "$streak days", "🔥", Modifier.weight(1f))
+                StatTile("STREAK", "$streak hari", "◷", Modifier.weight(1f))
                 StatTile("TOTAL XP", "$xp", "✦", Modifier.weight(1f))
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                StatTile("LESSONS", "$totalLessons", "📚", Modifier.weight(1f))
-                StatTile("STUDY DAYS", "$totalStudyDays", "🗓", Modifier.weight(1f))
+                StatTile("PELAJARAN", "$totalLessons", "▤", Modifier.weight(1f))
+                StatTile("HARI BELAJAR", "$totalStudyDays", "◷", Modifier.weight(1f))
             }
         }
         item {
