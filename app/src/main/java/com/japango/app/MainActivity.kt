@@ -293,14 +293,14 @@ private fun HomeScreen(streak: Int, xp: Int, completed: Boolean, onLearn: () -> 
 @Composable
 private fun LearnScreen(onOpen: (String) -> Unit) {
     val courses = listOf(
-        listOf("Hiragana", "ひらがな", "46 basic characters and sound combinations", "あ"),
-        listOf("Katakana", "カタカナ", "Characters used for foreign words and names", "ア"),
-        listOf("Vocabulary", "語彙", "Everyday Japanese words with meanings", "語"),
-        listOf("Grammar", "文法", "Sentence patterns and useful examples", "文"),
-        listOf("Kanji", "漢字", "Meaning and readings of common kanji", "漢")
+        listOf("Hiragana", "ひらがな", "46 karakter dasar beserta variasi bunyinya", "あ"),
+        listOf("Katakana", "カタカナ", "Aksara untuk kata serapan dan nama asing", "ア"),
+        listOf("Vocabulary", "語彙", "Kosakata sehari-hari beserta artinya", "語"),
+        listOf("Grammar", "文法", "Pola kalimat dan contoh penggunaannya", "文"),
+        listOf("Kanji", "漢字", "Arti dan cara baca Kanji yang sering digunakan", "漢")
     )
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        item { PageTitle("Belajar Bahasa Jepang", "Pilih materi dan pelajari selangkah demi selangkah") }
+        item { PageTitle("Belajar Bahasa Jepang", "Pilih materi dan pelajari secara bertahap") }
         items(courses) { item ->
             GlassCard(Modifier.clickable { onOpen(item[0]) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -600,7 +600,8 @@ private fun SplashScreen() {
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF171D36), Ink, Color(0xFF29172B)))), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(112.dp).clip(RoundedCornerShape(34.dp)).background(Color(0x337C8CFF)), contentAlignment = Alignment.Center) {
-                Text("日本", color = Pink, fontSize = 48.sp, fontWeight = FontWeight.Black)
+                AsyncImage(model = "file:///android_asset/images/japango_logo.webp", contentDescription = "Logo JapanGo",
+                    modifier = Modifier.size(88.dp), contentScale = ContentScale.Fit)
             }
             Spacer(Modifier.height(20.dp))
             Text("JapanGo", color = White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
