@@ -112,8 +112,10 @@ private fun JapanGoApp(context: Context) {
 
     MaterialTheme(
         colorScheme = darkColorScheme(primary = Accent, background = Ink, surface = Panel, onSurface = White),
-        typography = Typography(defaultFontFamily = JapanGoFont)
     ) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = JapanGoFont)
+        ) {
         Box(Modifier.fillMaxSize().background(Ink)) {
             if (wallpaper != null) {
                 AsyncImage(model = wallpaper, contentDescription = "Wallpaper JapanGo", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
