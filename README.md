@@ -10,6 +10,11 @@ JapanGo is an offline-first Android Japanese-learning app.
 - Custom wallpaper picker using an image selected from the device gallery.
 - No account, backend, remote database or runtime API.
 
+## Version 0.2
+- App version: `0.2` (versionCode `2`).
+- JapanGo visual identity artwork supplied for the launcher icon and splash screen is being prepared as Android resources.
+- The generated launcher artwork keeps the silver-haired witch character and purple/pink Japanese aesthetic from the supplied JapanGo branding.
+
 ## Build APK
 GitHub Actions builds a debug APK on every push to `main` and when manually triggered.
 
@@ -23,7 +28,7 @@ The workflow uses JDK 17 and Gradle 8.9.
 ## App identity
 - App name: JapanGo
 - Application ID: `com.japango.app`
-- Launcher icon: temporary Android default icon; can be replaced later in the Android resources.
+- Theme: dark Liquid Glass with purple/pink JapanGo branding.
 
 ## Roadmap
 - Complete Hiragana and Katakana lessons.
@@ -34,4 +39,4 @@ The workflow uses JDK 17 and Gradle 8.9.
 - Streak calendar, daily goals and achievements.
 - Customizable Liquid Glass appearance.
 
-All learning content will be bundled with the app so core lessons work offline. The current commit is the project foundation, not the completed curriculum.
+All learning content will be bundled with the app so core lessons work offline. Version 0.2 remains an early foundation, not the completed curriculum.
