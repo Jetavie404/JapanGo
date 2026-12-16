@@ -263,7 +263,7 @@ object StudyData {
         "uncanny" to "aneh; misterius", "weird" to "aneh", "threatening" to "mengancam",
         "horrible" to "mengerikan", "get thin" to "menjadi kurus"
 
-    fun translateMeaning(value: String): String {
+    fun translateMeanings(values: List<String>): List<String> {\n        val translated = values.map(::translateMeaning).filter { it != "Arti belum tersedia" }.distinct()\n        return translated.ifEmpty { listOf("Arti belum tersedia") }\n    }\n\n    fun translateMeaning(value: String): String {
         val clean = value.trim()
         if (clean.isBlank()) return "Arti belum tersedia"
         idMeanings[clean.lowercase()]?.let { return it }
@@ -293,7 +293,7 @@ object StudyData {
     fun kanji(context: Context, level: String): List<KanjiEntry> = read(context, "jlpt/kanji/${level.lowercase()}.json") { a ->
         (0 until a.length()).mapNotNull { i ->
             val o = a.optJSONObject(i) ?: return@mapNotNull null
-            KanjiEntry(o.optString("character"), level, strings(o.optJSONArray("meanings")).map(::translateMeaning),
+            KanjiEntry(o.optString("character"), level, translateMeanings(strings(o.optJSONArray("meanings")),
                 strings(o.optJSONArray("onyomi")), strings(o.optJSONArray("kunyomi")),
                 o.optInt("strokes"), strings(o.optJSONArray("words")).take(5))
         }
@@ -303,7 +303,7 @@ object StudyData {
         (0 until a.length()).mapNotNull { i ->
             val o = a.optJSONObject(i) ?: return@mapNotNull null
             VocabEntry(o.optString("word"), o.optString("reading"), o.optString("romaji"),
-                strings(o.optJSONArray("meanings")).map(::translateMeaning), level)
+                translateMeanings(strings(o.optJSONArray("meanings"))), level)
         }
     }
 
@@ -312,7 +312,7 @@ object StudyData {
             val o = a.optJSONObject(i) ?: return@mapNotNull null
             val examples = o.optJSONArray("examples")
             val example = examples?.optJSONObject(0)?.optString("ja").orEmpty()
-            GrammarEntry(o.optString("pattern"), translateMeaning(o.optString("meaning")), translateFormation(o.optString("formation")), level, example)
+            GrammarEntry(o.optString("pattern"), translateMeanings(listOf(o.optString("meaning"))).first(), translateFormation(o.optString("formation")), level, example)
         }
     }
 
