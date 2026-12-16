@@ -263,7 +263,12 @@ object StudyData {
         "uncanny" to "aneh; misterius", "weird" to "aneh", "threatening" to "mengancam",
         "horrible" to "mengerikan", "get thin" to "menjadi kurus"
 
-    fun translateMeanings(values: List<String>): List<String> {\n        val translated = values.map(::translateMeaning).filter { it != "Arti belum tersedia" }.distinct()\n        return translated.ifEmpty { listOf("Arti belum tersedia") }\n    }\n\n    fun translateMeaning(value: String): String {
+    fun translateMeanings(values: List<String>): List<String> {
+        val translated = values.map(::translateMeaning).filter { it != "Arti belum tersedia" }.distinct()
+        return translated.ifEmpty { listOf("Arti belum tersedia") }
+    }
+
+    fun translateMeaning(value: String): String {
         val clean = value.trim()
         if (clean.isBlank()) return "Arti belum tersedia"
         idMeanings[clean.lowercase()]?.let { return it }
@@ -293,7 +298,7 @@ object StudyData {
     fun kanji(context: Context, level: String): List<KanjiEntry> = read(context, "jlpt/kanji/${level.lowercase()}.json") { a ->
         (0 until a.length()).mapNotNull { i ->
             val o = a.optJSONObject(i) ?: return@mapNotNull null
-            KanjiEntry(o.optString("character"), level, translateMeanings(strings(o.optJSONArray("meanings")),
+            KanjiEntry(o.optString("character"), level, translateMeanings(strings(o.optJSONArray("meanings"))),
                 strings(o.optJSONArray("onyomi")), strings(o.optJSONArray("kunyomi")),
                 o.optInt("strokes"), strings(o.optJSONArray("words")).take(5))
         }
