@@ -167,6 +167,7 @@ private fun JapanGoApp(context: Context) {
         }
     }
 }
+}
 
 @Composable
 private fun BottomGlassNav(tab: String, onSelect: (String) -> Unit, onSearch: () -> Unit) {
