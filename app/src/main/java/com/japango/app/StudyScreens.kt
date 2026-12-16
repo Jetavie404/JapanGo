@@ -114,11 +114,11 @@ fun StudyLibraryScreen(context: Context, level: String, category: String, onLeve
     }
     val filtered = entries.filter { it.first.contains(query, true) || it.second.contains(query, true) || it.third.contains(query, true) }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { StudyHeader("$category $level", "${filtered.size} dari ${entries.size} materi tersedia tanpa internet") }
+        item { StudyHeader("${when (category) { "Kanji" -> "Kanji"; "Vocabulary" -> "Kosakata"; else -> "Tata Bahasa" }} $level", "${filtered.size} dari ${entries.size} materi tersedia tanpa internet") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("N5", "N4", "N3", "N2", "N1").forEach {
-                    FilterChip(selected = level == it, onClick = { onLevel(it) }, label = { Text(it) })
+                    FilterChip(selected = level == it, onClick = { onLevel(it) }, label = { Text(when (it) { "Vocabulary" -> "Kosakata"; "Grammar" -> "Tata Bahasa"; else -> it }) })
                 }
             }
         }
@@ -154,16 +154,16 @@ fun StudyLibraryScreen(context: Context, level: String, category: String, onLeve
 fun DailyQuestScreen(onStudy: () -> Unit, onPractice: () -> Unit) {
     val quests = remember {
         listOf(
-            Triple("Kanji Explorer", "Pelajari 5 Kanji baru", false),
-            Triple("Word Collector", "Pelajari 10 kosakata", false),
-            Triple("Grammar Builder", "Baca 3 pola tata bahasa", false),
-            Triple("Quiz Starter", "Selesaikan satu sesi kuis acak", true),
-            Triple("Daily Reader", "Pelajari 5 contoh kata", false),
-            Triple("Kana Warm-up", "Ulangi 10 karakter kana", false),
-            Triple("Study Sprint", "Selesaikan satu sesi belajar", false),
-            Triple("Memory Check", "Uji ingatanmu dengan kuis", true),
-            Triple("Consistency", "Selesaikan dua aktivitas belajar", false),
-            Triple("Quick Review", "Ulangi materi yang pernah dipelajari", false)
+            Triple("Penjelajah Kanji", "Pelajari 5 Kanji baru", false),
+            Triple("Pengumpul Kosakata", "Pelajari 10 kosakata", false),
+            Triple("Perangkai Kalimat", "Baca 3 pola tata bahasa", false),
+            Triple("Pemula Kuis", "Selesaikan satu sesi kuis acak", true),
+            Triple("Pembaca Harian", "Pelajari 5 contoh kata", false),
+            Triple("Pemanasan Kana", "Ulangi 10 karakter kana", false),
+            Triple("Belajar Kilat", "Selesaikan satu sesi belajar", false),
+            Triple("Uji Ingatan", "Uji ingatanmu dengan kuis", true),
+            Triple("Jaga Konsistensi", "Selesaikan dua aktivitas belajar", false),
+            Triple("Ulasan Cepat", "Ulangi materi yang pernah dipelajari", false)
         ).shuffled(Random(LocalDate.now().toEpochDay())).take(3)
     }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -199,7 +199,7 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
                 .take(3)
             val choices = (distractors + answer).distinct().shuffled()
             if (choices.size == 4 && answer in choices) {
-                all += RandomQuestion(item.word, answer, choices, "Reading: ${item.reading} • ${item.romaji}")
+                all += RandomQuestion(item.word, answer, choices, "Cara baca: ${item.reading} • ${item.romaji}")
             }
         }
         val kanji = StudyData.kanji(context, level)
@@ -212,7 +212,7 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
                 .take(3)
             val choices = (distractors + answer).distinct().shuffled()
             if (choices.size == 4 && answer in choices) {
-                all += RandomQuestion(item.character, answer, choices, "On: ${item.onyomi.take(2).joinToString()} • Kun: ${item.kunyomi.take(2).joinToString()}")
+                all += RandomQuestion(item.character, answer, choices, "Bacaan Onyomi: ${item.onyomi.take(2).joinToString()} • Kunyomi: ${item.kunyomi.take(2).joinToString()}")
             }
         }
         all.shuffled().take(10)
