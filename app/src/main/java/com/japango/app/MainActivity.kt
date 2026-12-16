@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import java.time.LocalDate
+import kotlin.random.Random
 
 private val Ink = Color(0xFF070910)
 private val Panel = Color(0xB91B2030)
@@ -73,6 +74,8 @@ private fun JapanGoApp(context: Context) {
     var xp by remember { mutableIntStateOf(prefs.getInt("xp", 0)) }
     var lastStudy by remember { mutableStateOf(prefs.getString("last_study", "") ?: "") }
     var lesson by remember { mutableStateOf("Hiragana") }
+    var studyLevel by remember { mutableStateOf("N5") }
+    var studyCategory by remember { mutableStateOf("Kanji") }
     var searchOpen by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri?.let {
@@ -124,11 +127,13 @@ private fun JapanGoApp(context: Context) {
                     ) { page ->
                         when (page) {
                             "Home" -> HomeScreen(streak, xp, lastStudy == LocalDate.now().toString(),
-                                onLearn = { tab = "Learn" }, onPractice = { tab = "Practice" }, onReward = { reward(20) })
+                                onLearn = { tab = "Learn" }, onPractice = { tab = "Practice" }, onReward = { reward(20) }, onQuests = { tab = "Quests" })
                             "Learn" -> LearnScreen(onOpen = { lesson = it; tab = "Lesson" })
                             "Lesson" -> LessonScreen(lesson, onBack = { tab = "Learn" }, onComplete = { reward(15); tab = "Learn" })
-                            "Practice" -> PracticeScreen(onReward = { reward(it) })
-                            "JLPT" -> JlptScreen(onOpen = { lesson = it; tab = "Lesson" })
+                            "Practice" -> PracticeScreen(context, studyLevel, onReward = { reward(it) })
+                            "JLPT" -> JlptScreen(onOpen = { level, category -> studyLevel = level; studyCategory = category; tab = "Library" })
+                            "Library" -> StudyLibraryScreen(context, studyLevel, studyCategory, onLevel = { studyLevel = it }, onCategory = { studyCategory = it })
+                            "Quests" -> QuestScreen(onStudy = { tab = "Learn" }, onPractice = { tab = "Practice" })
                             "Search" -> SearchScreen(onOpen = { lesson = it; tab = "Lesson" })
                             "Settings" -> SettingsScreen(wallpaper != null,
                                 onPick = { picker.launch(arrayOf("image/*")) },
@@ -204,7 +209,7 @@ private fun RowScope.NavItem(label: String, icon: androidx.compose.ui.graphics.v
 }
 
 @Composable
-private fun HomeScreen(streak: Int, xp: Int, completed: Boolean, onLearn: () -> Unit, onPractice: () -> Unit, onReward: () -> Unit) {
+private fun HomeScreen(streak: Int, xp: Int, completed: Boolean, onLearn: () -> Unit, onPractice: () -> Unit, onReward: () -> Unit, onQuests: () -> Unit) {
     LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 22.dp), verticalArrangement = Arrangement.spacedBy(17.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
