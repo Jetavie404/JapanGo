@@ -102,7 +102,7 @@ fun StudyLibraryScreen(context: Context, level: String, category: String, onLeve
         when (category) {
             "Kanji" -> StudyData.kanji(context, level).map {
                 Triple(it.character, "Bacaan Onyomi: ${it.onyomi.joinToString()} • Kunyomi: ${it.kunyomi.joinToString()}",
-                    it.meanings.joinToString(", ") + " • ${it.strokes} strokes • contoh: ${it.words.take(4).joinToString()}")
+                    it.meanings.joinToString(", ") + " • ${it.strokes} goresan • contoh: ${it.words.take(4).joinToString()}")
             }
             "Vocabulary" -> StudyData.vocabulary(context, level).map {
                 Triple(it.word, "${it.reading} • ${it.romaji}", it.meanings.joinToString(", "))
@@ -203,7 +203,7 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
             }
         }
         val kanji = StudyData.kanji(context, level)
-        kanji.filter { it.meanings.isNotEmpty() }.forEach { item ->
+        kanji.filter { it.meanings.isNotEmpty() && it.meanings.first() != "Arti belum tersedia" }.forEach { item ->
             val answer = item.meanings.first()
             val distractors = kanji.mapNotNull { it.meanings.firstOrNull() }
                 .filter { it.isNotBlank() && it != answer }
