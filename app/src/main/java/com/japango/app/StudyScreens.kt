@@ -85,7 +85,7 @@ fun JlptCatalogScreen(onOpen: (String, String) -> Unit) {
                             color = Color(0x557C8CFF), shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, Color.White.copy(alpha = .14f))
                         ) {
-                            Text(category, color = StudyWhite, fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
+                            Text(when (category) { "Vocabulary" -> "Kosakata"; "Grammar" -> "Tata Bahasa"; else -> category }, color = StudyWhite, fontSize = 10.sp, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(vertical = 11.dp), textAlign = TextAlign.Center)
                         }
                     }
@@ -125,7 +125,7 @@ fun StudyLibraryScreen(context: Context, level: String, category: String, onLeve
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("Kanji", "Vocabulary", "Grammar").forEach {
-                    FilterChip(selected = category == it, onClick = { onCategory(it) }, label = { Text(it) })
+                    FilterChip(selected = category == it, onClick = { onCategory(it) }, label = { Text(when (it) { "Vocabulary" -> "Kosakata"; "Grammar" -> "Tata Bahasa"; else -> it }) })
                 }
             }
         }
