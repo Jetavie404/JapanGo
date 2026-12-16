@@ -7,11 +7,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,21 +26,26 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import java.time.LocalDate
 
-private val Ink = Color(0xFF080B12)
-private val Glass = Color(0xB8202938)
-private val Accent = Color(0xFFFF5268)
-private val Muted = Color(0xFF9AA8BC)
+private val Ink = Color(0xFF070910)
+private val Panel = Color(0xB91B2030)
+private val PanelStrong = Color(0xE6222939)
+private val Accent = Color(0xFF7C8CFF)
+private val Pink = Color(0xFFFF78B7)
+private val Muted = Color(0xFFA6AEC2)
+private val White = Color(0xFFF7F8FF)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(8, 11, 18)
-        window.navigationBarColor = android.graphics.Color.rgb(8, 11, 18)
+        window.statusBarColor = android.graphics.Color.rgb(7, 9, 16)
+        window.navigationBarColor = android.graphics.Color.rgb(7, 9, 16)
+        window.decorView.systemUiVisibility = 0
         setContent { JapanGoApp(applicationContext) }
     }
 }
@@ -47,228 +53,344 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun JapanGoApp(context: Context) {
     val prefs = remember { context.getSharedPreferences("japango_local", Context.MODE_PRIVATE) }
-    var selectedTab by remember { mutableStateOf("Home") }
+    var tab by remember { mutableStateOf("Home") }
     var wallpaper by remember { mutableStateOf(prefs.getString("wallpaper", null)) }
     var streak by remember { mutableIntStateOf(prefs.getInt("streak", 0)) }
     var xp by remember { mutableIntStateOf(prefs.getInt("xp", 0)) }
     var lastStudy by remember { mutableStateOf(prefs.getString("last_study", "") ?: "") }
-    val wallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+    var lesson by remember { mutableStateOf("Hiragana") }
+    var searchOpen by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri?.let {
             runCatching { context.contentResolver.takePersistableUriPermission(it, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             wallpaper = it.toString()
             prefs.edit().putString("wallpaper", it.toString()).apply()
         }
     }
+    fun reward(points: Int) {
+        val today = LocalDate.now().toString()
+        if (lastStudy != today) {
+            val yesterday = LocalDate.now().minusDays(1).toString()
+            streak = if (lastStudy == yesterday) streak + 1 else 1
+            lastStudy = today
+            prefs.edit().putInt("streak", streak).putString("last_study", today).apply()
+        }
+        xp += points
+        prefs.edit().putInt("xp", xp).apply()
+    }
 
-    MaterialTheme(colorScheme = darkColorScheme(
-        primary = Accent, background = Ink, surface = Glass,
-        onBackground = Color.White, onSurface = Color.White
-    )) {
+    MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Ink, surface = Panel, onSurface = White)) {
         Box(Modifier.fillMaxSize().background(Ink)) {
             if (wallpaper != null) {
-                AsyncImage(model = wallpaper, contentDescription = "Wallpaper",
-                    modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.68f)))
+                AsyncImage(model = wallpaper, contentDescription = "Wallpaper JapanGo", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                Box(Modifier.fillMaxSize().background(Color(0xC9070910)))
             } else {
-                Box(Modifier.fillMaxSize().background(
-                    Brush.linearGradient(listOf(Color(0xFF111B2B), Ink, Color(0xFF25121C)))
-                ))
+                Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF151B32), Ink, Color(0xFF241626)))))
             }
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                when (selectedTab) {
-                    "Home" -> HomeScreen(streak, xp, lastStudy) {
-                        val today = LocalDate.now().toString()
-                        if (lastStudy != today) {
-                            val yesterday = LocalDate.now().minusDays(1).toString()
-                            streak = if (lastStudy == yesterday) streak + 1 else 1
-                            xp += 20
-                            lastStudy = today
-                            prefs.edit().putInt("streak", streak).putInt("xp", xp)
-                                .putString("last_study", today).apply()
-                        }
-                    }
-                    "Learn" -> LearnScreen()
-                    "Practice" -> PracticeScreen()
-                    "JLPT" -> JlptScreen()
-                    else -> ProfileScreen(streak, xp, wallpaper != null,
-                        onPick = { wallpaperPicker.launch(arrayOf("image/*")) },
-                        onReset = {
-                            wallpaper = null
-                            prefs.edit().remove("wallpaper").apply()
-                        })
-                }
-                Spacer(Modifier.weight(1f))
-                NavigationBar(
-                    containerColor = Color(0xCC111925),
-                    tonalElevation = 0.dp,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                        .clip(RoundedCornerShape(28.dp))
-                ) {
-                    listOf(
-                        "Home" to Icons.Rounded.Home,
-                        "Learn" to Icons.Rounded.MenuBook,
-                        "Practice" to Icons.Rounded.FitnessCenter,
-                        "JLPT" to Icons.Rounded.School,
-                        "Profile" to Icons.Rounded.Person
-                    ).forEach { (label, icon) ->
-                        NavigationBarItem(
-                            selected = selectedTab == label,
-                            onClick = { selectedTab = label },
-                            icon = { Icon(icon, contentDescription = label) },
-                            label = { Text(label, fontSize = 10.sp) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Accent,
-                                selectedTextColor = Color.White,
-                                indicatorColor = Color(0x44FF5268),
-                                unselectedIconColor = Muted,
-                                unselectedTextColor = Muted
-                            )
-                        )
+            Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                Box(Modifier.weight(1f)) {
+                    when (tab) {
+                        "Home" -> HomeScreen(streak, xp, lastStudy == LocalDate.now().toString(),
+                            onLearn = { tab = "Learn" }, onPractice = { tab = "Practice" }, onReward = { reward(20) })
+                        "Learn" -> LearnScreen(onOpen = { lesson = it; tab = "Lesson" })
+                        "Lesson" -> LessonScreen(lesson, onBack = { tab = "Learn" }, onComplete = { reward(15); tab = "Learn" })
+                        "Practice" -> PracticeScreen(onReward = { reward(it) })
+                        "JLPT" -> JlptScreen(onOpen = { lesson = it; tab = "Lesson" })
+                        "Search" -> SearchScreen(onOpen = { lesson = it; tab = "Lesson" })
+                        else -> ProfileScreen(streak, xp, wallpaper != null,
+                            onPick = { picker.launch(arrayOf("image/*")) },
+                            onReset = { wallpaper = null; prefs.edit().remove("wallpaper").apply() })
                     }
                 }
+                BottomGlassNav(tab, onSelect = { tab = it }, onSearch = { tab = "Search" })
             }
         }
     }
 }
 
 @Composable
-private fun HomeScreen(streak: Int, xp: Int, lastStudy: String, onStudy: () -> Unit) {
-    LazyColumn(
-        modifier = Modifier.fillMaxWidth().weightlessPadding(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+private fun BottomGlassNav(tab: String, onSelect: (String) -> Unit, onSearch: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp, top = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        Surface(
+            modifier = Modifier.weight(1f),
+            color = Color(0xA91D2332),
+            shape = RoundedCornerShape(34.dp),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.34f)),
+            shadowElevation = 16.dp
+        ) {
+            Row(Modifier.padding(horizontal = 4.dp, vertical = 5.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                NavItem("Home", Icons.Rounded.Home, tab == "Home", onSelect)
+                NavItem("Learn", Icons.Rounded.MenuBook, tab == "Learn" || tab == "Lesson", onSelect)
+                NavItem("Practice", Icons.Rounded.PlayCircle, tab == "Practice", onSelect)
+                NavItem("JLPT", Icons.Rounded.School, tab == "JLPT", onSelect)
+                NavItem("Profile", Icons.Rounded.Person, tab == "Profile", onSelect)
+            }
+        }
+        Surface(
+            modifier = Modifier.size(54.dp).clickable { onSearch() },
+            color = Color(0xA91D2332),
+            shape = CircleShape,
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.34f)),
+            shadowElevation = 16.dp
+        ) {
+            Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Search, "Search", tint = White, modifier = Modifier.size(23.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.NavItem(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, onSelect: (String) -> Unit) {
+    Column(
+        Modifier.weight(1f).clip(RoundedCornerShape(25.dp))
+            .background(if (selected) Brush.verticalGradient(listOf(Color(0x777D8CFF), Color(0x443B4B91))) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)))
+            .clickable { onSelect(label) }.padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(icon, null, tint = if (selected) White else Muted, modifier = Modifier.size(20.dp))
+        Text(label, color = if (selected) White else Muted, fontSize = 9.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun HomeScreen(streak: Int, xp: Int, completed: Boolean, onLearn: () -> Unit, onPractice: () -> Unit, onReward: () -> Unit) {
+    LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 22.dp), verticalArrangement = Arrangement.spacedBy(17.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("こんにちは！", color = Muted, fontSize = 14.sp)
-                    Text("Ready to learn?", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                    Text("JapanGo", color = White, fontSize = 31.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Your Japanese journey starts here.", color = Muted, fontSize = 12.sp)
                 }
-                Surface(color = Glass, shape = CircleShape) {
-                    Text("日", modifier = Modifier.padding(14.dp), color = Accent, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                }
+                GlassPill { Text("日本", color = Pink, fontSize = 25.sp, fontWeight = FontWeight.Bold) }
             }
         }
         item {
             GlassCard {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("YOUR DAILY JOURNEY", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(7.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("DAILY STREAK", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                        Text("🔥  $streak days", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
-                        Text("Keep your Japanese journey alive", color = Muted, fontSize = 12.sp)
+                        Text("🔥  $streak day streak", color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                        Text("Keep your learning habit alive", color = Muted, fontSize = 12.sp)
                     }
-                    Text("日本", color = Accent, fontSize = 30.sp, fontWeight = FontWeight.Black)
+                    Text("✦  $xp XP", color = Pink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard("TOTAL XP", "$xp", "✦", Modifier.weight(1f))
-                StatCard("STUDY DAYS", "$streak", "📅", Modifier.weight(1f))
-            }
-        }
-        item {
-            GlassCard {
-                Text("Today's learning", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                Text("Complete a short lesson to earn XP and continue your streak.", color = Muted, fontSize = 13.sp)
                 Spacer(Modifier.height(14.dp))
-                Button(onClick = onStudy, modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Accent),
-                    shape = RoundedCornerShape(16.dp)) {
-                    Icon(Icons.Rounded.CheckCircle, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (lastStudy == LocalDate.now().toString()) "Today's goal completed" else "Complete daily goal")
+                Row(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f))) {
+                    Box(Modifier.fillMaxWidth(if (completed) 1f else .62f).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(Accent, Pink))))
                 }
+                Text(if (completed) "Daily learning completed" else "Daily goal • 1 short lesson", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
             }
         }
         item {
-            Text("Start learning", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                StatTile("TOTAL XP", xp.toString(), "✦", Modifier.weight(1f))
+                StatTile("STREAK", "$streak days", "🔥", Modifier.weight(1f))
+            }
+        }
+        item {
+            SectionHeading("Continue learning", "Pick up where you left off")
+            GlassCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(54.dp).clip(RoundedCornerShape(17.dp)).background(Color(0x447C8CFF)), contentAlignment = Alignment.Center) {
+                        Text("あ", color = White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text("Hiragana basics", color = White, fontWeight = FontWeight.Bold)
+                        Text("Japanese writing • Beginner", color = Muted, fontSize = 11.sp)
+                    }
+                    Icon(Icons.Rounded.ChevronRight, null, tint = White)
+                }
+                Spacer(Modifier.height(12.dp))
+                GlassButton("Start lesson", onLearn)
+            }
+        }
+        item {
+            SectionHeading("Quick practice", "Build your skills every day")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickTile("あ", "Hiragana", Modifier.weight(1f))
-                QuickTile("ア", "Katakana", Modifier.weight(1f))
-                QuickTile("漢", "Kanji", Modifier.weight(1f))
+                SmallAction("あ", "Characters", Modifier.weight(1f), onLearn)
+                SmallAction("文", "Grammar", Modifier.weight(1f), onLearn)
+                SmallAction("問", "Quiz", Modifier.weight(1f), onPractice)
             }
         }
         item {
             GlassCard {
-                Text("Your journey starts here", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Text("Learn characters, build vocabulary, understand grammar, and prepare for JLPT N5–N1.", color = Muted, fontSize = 13.sp)
+                Text("JLPT N5 → N1", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("A learning path from beginner to advanced Japanese.", color = Muted, fontSize = 12.sp)
             }
         }
     }
 }
 
 @Composable
-private fun Modifier.weightlessPadding() = this
-
-@Composable
-private fun GlassCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        color = Glass,
-        shape = RoundedCornerShape(24.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(18.dp), content = content)
-    }
-}
-
-@Composable
-private fun StatCard(title: String, value: String, symbol: String, modifier: Modifier = Modifier) {
-    GlassCard {
-        Text("$symbol  $title", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-        Text(value, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun QuickTile(character: String, label: String, modifier: Modifier = Modifier) {
-    Surface(color = Glass, shape = RoundedCornerShape(20.dp), modifier = modifier) {
-        Column(Modifier.padding(vertical = 17.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(character, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            Text(label, color = Muted, fontSize = 11.sp)
+private fun LearnScreen(onOpen: (String) -> Unit) {
+    val courses = listOf(
+        Triple("Hiragana", "ひらがな", "46 basic characters and sound combinations", "あ"),
+        Triple("Katakana", "カタカナ", "Characters used for foreign words and names", "ア"),
+        Triple("Vocabulary", "語彙", "Everyday Japanese words with meanings", "語"),
+        Triple("Grammar", "文法", "Sentence patterns and useful examples", "文"),
+        Triple("Kanji", "漢字", "Meaning and readings of common kanji", "漢")
+    )
+    LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        item { PageTitle("Learn Japanese", "Choose a topic and study step by step") }
+        items(courses) { item ->
+            GlassCard(Modifier.clickable { onOpen(item.first) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(56.dp).clip(RoundedCornerShape(17.dp)).background(Color(0x447C8CFF)), contentAlignment = Alignment.Center) {
+                        Text(item.third.take(0) + item.fourth, color = White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.weight(1f).padding(horizontal = 13.dp)) {
+                        Text(item.first, color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text(item.second, color = Pink, fontSize = 12.sp)
+                        Text(item.third, color = Muted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(Icons.Rounded.ChevronRight, null, tint = Muted)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun LearnScreen() {
-    LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { PageTitle("Learn", "Build your Japanese foundation") }
-        listOf("あ  Hiragana" to "46 basic characters and combinations",
-            "ア  Katakana" to "Learn sounds used in foreign words",
-            "漢  Kanji" to "Kanji pathways from N5 to N1",
-            "語  Vocabulary" to "Useful words grouped by JLPT level",
-            "文  Grammar" to "Understand Japanese sentence patterns").forEach { (title, desc) ->
-            item { GlassCard { Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold); Text(desc, color = Muted, fontSize = 12.sp) } }
+private fun LessonScreen(title: String, onBack: () -> Unit, onComplete: () -> Unit) {
+    val kana = listOf(
+        "あ" to "a", "い" to "i", "う" to "u", "え" to "e", "お" to "o",
+        "か" to "ka", "き" to "ki", "く" to "ku", "け" to "ke", "こ" to "ko",
+        "さ" to "sa", "し" to "shi", "す" to "su", "せ" to "se", "そ" to "so",
+        "た" to "ta", "ち" to "chi", "つ" to "tsu", "て" to "te", "と" to "to",
+        "な" to "na", "に" to "ni", "ぬ" to "nu", "ね" to "ne", "の" to "no",
+        "は" to "ha", "ひ" to "hi", "ふ" to "fu", "へ" to "he", "ほ" to "ho",
+        "ま" to "ma", "み" to "mi", "む" to "mu", "め" to "me", "も" to "mo",
+        "や" to "ya", "ゆ" to "yu", "よ" to "yo",
+        "ら" to "ra", "り" to "ri", "る" to "ru", "れ" to "re", "ろ" to "ro",
+        "わ" to "wa", "を" to "wo", "ん" to "n"
+    )
+    val katakana = kana.map { (c, r) -> (c.code + 96).toChar().toString() to r }
+    val isKana = title == "Hiragana" || title == "Katakana"
+    val vocab = listOf("こんにちは" to "konnichiwa • halo", "ありがとう" to "arigatou • terima kasih", "水" to "みず / mizu • air", "猫" to "ねこ / neko • kucing", "学生" to "がくせい / gakusei • pelajar")
+    val grammar = listOf("A は B です" to "Pola kalimat dasar: A adalah B.", "A の B" to "の menunjukkan kepemilikan atau hubungan.", "A を たべます" to "を menandai objek yang dikenai tindakan.")
+    LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, null, tint = White) }
+                Column { Text(title, color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold); Text("Beginner lesson", color = Muted, fontSize = 12.sp) }
+            }
+        }
+        item {
+            GlassCard {
+                Text(when (title) { "Hiragana" -> "ひらがな"; "Katakana" -> "カタカナ"; "Vocabulary" -> "単語"; "Grammar" -> "文法"; else -> "漢字" }, color = Pink, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                Text(when (title) {
+                    "Hiragana" -> "Hiragana digunakan untuk menulis kata asli Jepang dan unsur tata bahasa."
+                    "Katakana" -> "Katakana sering digunakan untuk kata serapan, nama asing, dan penekanan."
+                    "Vocabulary" -> "Mulai dengan kosakata sederhana yang sering digunakan."
+                    "Grammar" -> "Pelajari pola kalimat dasar untuk menyusun kalimat Jepang."
+                    else -> "Kanji adalah karakter yang membawa makna. Pelajari satu per satu beserta bacaannya."
+                }, color = Muted, fontSize = 13.sp)
+            }
+        }
+        if (isKana) {
+            item { Text("Character chart", color = White, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+            val chart = if (title == "Hiragana") kana else listOf("ア" to "a", "イ" to "i", "ウ" to "u", "エ" to "e", "オ" to "o", "カ" to "ka", "キ" to "ki", "ク" to "ku", "ケ" to "ke", "コ" to "ko", "サ" to "sa", "シ" to "shi", "ス" to "su", "セ" to "se", "ソ" to "so", "タ" to "ta", "チ" to "chi", "ツ" to "tsu", "テ" to "te", "ト" to "to")
+            items(chart.chunked(5)) { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    row.forEach { (char, sound) ->
+                        GlassCard(Modifier.weight(1f)) {
+                            Text(char, color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                            Text(sound, color = Pink, fontSize = 10.sp)
+                        }
+                    }
+                    repeat(5 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        } else {
+            val entries = if (title == "Grammar") grammar else if (title == "Vocabulary") vocab else listOf("日" to "にち / nichi • hari", "月" to "つき / tsuki • bulan", "山" to "やま / yama • gunung", "川" to "かわ / kawa • sungai")
+            items(entries) { (word, meaning) ->
+                GlassCard { Text(word, color = White, fontSize = 23.sp, fontWeight = FontWeight.Bold); Text(meaning, color = Muted, fontSize = 12.sp) }
+            }
+        }
+        item { GlassButton("Complete lesson  +15 XP", onComplete) }
+    }
+}
+
+@Composable
+private fun PracticeScreen(onReward: (Int) -> Unit) {
+    var question by remember { mutableIntStateOf(0) }
+    var selected by remember { mutableStateOf<String?>(null) }
+    var checked by remember { mutableStateOf(false) }
+    val questions = listOf(
+        Triple("あ", "a", listOf("a", "i", "u", "e")),
+        Triple("き", "ki", listOf("ka", "ki", "ku", "ko")),
+        Triple("ねこ", "kucing", listOf("anjing", "kucing", "burung", "ikan"))
+    )
+    val current = questions[question.coerceAtMost(questions.lastIndex)]
+    LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { PageTitle("Practice", "Quick quiz • earn XP as you learn") }
+        item {
+            GlassCard {
+                Text("QUESTION ${question + 1} / ${questions.size}", color = Pink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                Text(if (question == 2) "What does this word mean?" else "What is the reading of this character?", color = Muted, fontSize = 13.sp)
+                Text(current.first, color = White, fontSize = 48.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally).padding(18.dp))
+            }
+        }
+        items(current.third) { option ->
+            Surface(
+                modifier = Modifier.fillMaxWidth().clickable(enabled = !checked) { selected = option },
+                color = if (selected == option) Color(0x887C8CFF) else Panel,
+                shape = RoundedCornerShape(17.dp),
+                border = BorderStroke(1.dp, if (selected == option) Accent else Color.White.copy(alpha = .12f))
+            ) { Text(option, color = White, modifier = Modifier.padding(17.dp), fontSize = 15.sp) }
+        }
+        item {
+            GlassButton(if (!checked) "Check answer" else if (question < questions.lastIndex) "Next question" else "Finish quiz",
+                onClick = {
+                    if (!checked && selected != null) checked = true
+                    else if (checked && question < questions.lastIndex) { question++; selected = null; checked = false }
+                    else if (checked) { onReward(25); question = 0; selected = null; checked = false }
+                }, enabled = selected != null || checked)
+            if (checked) {
+                val correct = selected == current.second
+                Text(if (correct) "Correct! + XP awaits at the end." else "Correct answer: ${current.second}", color = if (correct) Color(0xFF8EE6B0) else Pink, modifier = Modifier.padding(top = 10.dp), fontSize = 13.sp)
+            }
         }
     }
 }
 
 @Composable
-private fun PracticeScreen() {
+private fun JlptScreen(onOpen: (String) -> Unit) {
+    val levels = listOf("N5" to "Beginner • Basic words and grammar", "N4" to "Elementary • Everyday Japanese", "N3" to "Intermediate • Daily communication", "N2" to "Upper intermediate • Complex texts", "N1" to "Advanced • High-level Japanese")
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { PageTitle("Practice", "Train a little every day") }
-        listOf("Flashcards" to "Review vocabulary with spaced repetition",
-            "Quick Quiz" to "Test your knowledge",
-            "Listening" to "Train your Japanese listening",
-            "Reading" to "Practice reading short passages",
-            "Mistake Notebook" to "Review questions you missed").forEach { (title, desc) ->
-            item { GlassCard { Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold); Text(desc, color = Muted, fontSize = 12.sp) } }
+        item { PageTitle("JLPT Path", "Choose your target proficiency level") }
+        items(levels) { (level, description) ->
+            GlassCard(Modifier.clickable { onOpen("Vocabulary") }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(level, color = Pink, fontSize = 28.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(62.dp))
+                    Column(Modifier.weight(1f)) { Text(description, color = White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp); Text("Kanji • Vocabulary • Grammar", color = Muted, fontSize = 10.sp) }
+                    Icon(Icons.Rounded.ChevronRight, null, tint = Muted)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun JlptScreen() {
+private fun SearchScreen(onOpen: (String) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val topics = listOf("Hiragana", "Katakana", "Vocabulary", "Grammar", "Kanji")
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { PageTitle("JLPT Path", "Choose your learning level") }
-        listOf("N5" to "Beginner", "N4" to "Elementary", "N3" to "Intermediate", "N2" to "Upper intermediate", "N1" to "Advanced").forEach { (level, desc) ->
-            item { GlassCard { Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(level, color = Accent, fontSize = 27.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(64.dp))
-                Column { Text(desc, color = Color.White, fontWeight = FontWeight.Bold); Text("Kanji • Vocabulary • Grammar • Reading", color = Muted, fontSize = 11.sp) }
-            } } }
+        item { PageTitle("Search lessons", "Find a topic to study") }
+        item {
+            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Search Japanese lessons...") }, singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = White, unfocusedTextColor = White, focusedBorderColor = Accent, unfocusedBorderColor = Muted))
+        }
+        items(topics.filter { it.contains(query, true) }) { topic ->
+            GlassCard(Modifier.clickable { onOpen(topic) }) { Text(topic, color = White, fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -276,32 +398,100 @@ private fun JlptScreen() {
 @Composable
 private fun ProfileScreen(streak: Int, xp: Int, hasWallpaper: Boolean, onPick: () -> Unit, onReset: () -> Unit) {
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { PageTitle("Profile & appearance", "Your progress stays on this device") }
-        item { GlassCard {
-            Text("学習者", color = Accent, fontSize = 32.sp, fontWeight = FontWeight.Black)
-            Text("JapanGo learner", color = Color.White, fontWeight = FontWeight.Bold)
-            Text("$streak day streak  •  $xp XP", color = Muted, fontSize = 13.sp)
-        } }
-        item { GlassCard {
-            Text("Custom background", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text("Choose an image from your gallery. Your choice is stored locally.", color = Muted, fontSize = 12.sp)
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onPick, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Accent)) {
-                Icon(Icons.Rounded.Wallpaper, null); Spacer(Modifier.width(8.dp)); Text(if (hasWallpaper) "Change wallpaper" else "Choose wallpaper")
+        item { PageTitle("Settings & Profile", "Customize your JapanGo experience") }
+        item {
+            GlassCard {
+                Text("学習者", color = Pink, fontSize = 34.sp, fontWeight = FontWeight.Black)
+                Text("JapanGo learner", color = White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text("$streak day streak  •  $xp XP", color = Muted, fontSize = 13.sp)
             }
-            if (hasWallpaper) TextButton(onClick = onReset) { Text("Reset to default background", color = Muted) }
-        } }
-        item { GlassCard {
-            Text("Offline by design", color = Color.White, fontWeight = FontWeight.Bold)
-            Text("No account, no online database, and no server required. Learning data is stored on your phone.", color = Muted, fontSize = 12.sp)
-        } }
+        }
+        item {
+            GlassCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Wallpaper, null, tint = Pink)
+                    Text("Appearance", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
+                }
+                Text("Choose your own wallpaper from the phone gallery. The image stays on this device.", color = Muted, fontSize = 12.sp)
+                Spacer(Modifier.height(12.dp))
+                GlassButton(if (hasWallpaper) "Change wallpaper" else "Choose wallpaper", onPick)
+                if (hasWallpaper) TextButton(onClick = onReset) { Text("Reset wallpaper", color = Muted) }
+            }
+        }
+        item {
+            GlassCard {
+                Text("Offline & privacy", color = White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("No account, no online database, and no server. Your learning progress and wallpaper are stored locally on this phone.", color = Muted, fontSize = 12.sp)
+            }
+        }
+        item {
+            GlassCard {
+                Text("JapanGo v0.3", color = White, fontWeight = FontWeight.Bold)
+                Text("Made for your Japanese learning journey.", color = Muted, fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = Panel,
+        shape = RoundedCornerShape(23.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = .13f)),
+        shadowElevation = 7.dp
+    ) { Column(Modifier.padding(16.dp), content = content) }
+}
+
+@Composable
+private fun GlassPill(content: @Composable () -> Unit) {
+    Surface(color = PanelStrong, shape = CircleShape, border = BorderStroke(1.dp, Color.White.copy(alpha = .18f))) {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { content() }
+    }
+}
+
+@Composable
+private fun GlassButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).clickable(enabled = enabled, onClick = onClick),
+        color = if (enabled) Color(0xCC6578F5) else Panel,
+        shape = RoundedCornerShape(17.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = .2f))
+    ) {
+        Text(text, color = White.copy(alpha = if (enabled) 1f else .45f), fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(vertical = 15.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
+
+@Composable
+private fun StatTile(title: String, value: String, icon: String, modifier: Modifier = Modifier) {
+    GlassCard(modifier) {
+        Text("$icon  $title", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun SmallAction(symbol: String, title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    GlassCard(modifier.clickable { onClick() }) {
+        Text(symbol, color = Pink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun SectionHeading(title: String, subtitle: String) {
+    Column(Modifier.padding(bottom = 9.dp)) {
+        Text(title, color = White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = Muted, fontSize = 12.sp)
     }
 }
 
 @Composable
 private fun PageTitle(title: String, subtitle: String) {
-    Column(Modifier.padding(bottom = 8.dp)) {
-        Text(title, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = Muted, fontSize = 13.sp)
+    Column(Modifier.padding(bottom = 7.dp)) {
+        Text(title, color = White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = Muted, fontSize = 12.sp)
     }
 }
