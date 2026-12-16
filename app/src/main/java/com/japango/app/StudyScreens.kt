@@ -190,10 +190,10 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
     val questions = remember(level) {
         val all = mutableListOf<RandomQuestion>()
         val vocab = StudyData.vocabulary(context, level)
-        vocab.filter { it.meanings.isNotEmpty() }.forEach { item ->
+        vocab.filter { it.meanings.isNotEmpty() && it.meanings.first() != "Arti belum tersedia" }.forEach { item ->
             val answer = item.meanings.first()
             val distractors = vocab.mapNotNull { it.meanings.firstOrNull() }
-                .filter { it.isNotBlank() && it != answer }
+                .filter { it.isNotBlank() && it != "Arti belum tersedia" && it != answer }
                 .distinct()
                 .shuffled()
                 .take(3)
