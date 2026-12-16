@@ -69,7 +69,7 @@ object StudyData {
         return idMeanings[clean.lowercase()] ?: when {
             clean.startsWith("to ") -> "melakukan: " + clean.removePrefix("to ")
             clean.startsWith("counter for ") -> "kata penghitung " + clean.removePrefix("counter for ")
-            else -> "Arti: $clean"
+            else -> "Terjemahan belum tersedia"
         }
     }
 
@@ -98,7 +98,7 @@ object StudyData {
             val o = a.optJSONObject(i) ?: return@mapNotNull null
             val examples = o.optJSONArray("examples")
             val example = examples?.optJSONObject(0)?.optString("ja").orEmpty()
-            GrammarEntry(o.optString("pattern"), o.optString("meaning"), o.optString("formation"), level, example)
+            GrammarEntry(o.optString("pattern"), translateMeaning(o.optString("meaning")), o.optString("formation"), level, example)
         }
     }
 
