@@ -130,10 +130,10 @@ private fun JapanGoApp(context: Context) {
                                 onLearn = { tab = "Learn" }, onPractice = { tab = "Practice" }, onReward = { reward(20) }, onQuests = { tab = "Quests" })
                             "Learn" -> LearnScreen(onOpen = { lesson = it; tab = "Lesson" })
                             "Lesson" -> LessonScreen(lesson, onBack = { tab = "Learn" }, onComplete = { reward(15); tab = "Learn" })
-                            "Practice" -> PracticeScreen(context, studyLevel, onReward = { reward(it) })
-                            "JLPT" -> JlptScreen(onOpen = { level, category -> studyLevel = level; studyCategory = category; tab = "Library" })
+                            "Practice" -> RandomPracticeScreen(context, studyLevel, onReward = { reward(it) })
+                            "JLPT" -> JlptCatalogScreen(onOpen = { level, category -> studyLevel = level; studyCategory = category; tab = "Library" })
                             "Library" -> StudyLibraryScreen(context, studyLevel, studyCategory, onLevel = { studyLevel = it }, onCategory = { studyCategory = it })
-                            "Quests" -> QuestScreen(onStudy = { tab = "Learn" }, onPractice = { tab = "Practice" })
+                            "Quests" -> DailyQuestScreen(onStudy = { tab = "Learn" }, onPractice = { tab = "Practice" })
                             "Search" -> SearchScreen(onOpen = { lesson = it; tab = "Lesson" })
                             "Settings" -> SettingsScreen(wallpaper != null,
                                 onPick = { picker.launch(arrayOf("image/*")) },
@@ -271,9 +271,15 @@ private fun HomeScreen(streak: Int, xp: Int, completed: Boolean, onLearn: () -> 
             }
         }
         item {
+            GlassCard(Modifier.clickable { onQuests() }) {
+                Text("🎯 Daily Quests", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Tiga misi acak baru setiap hari", color = Muted, fontSize = 12.sp)
+            }
+        }
+        item {
             GlassCard {
                 Text("JLPT N5 → N1", color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("A learning path from beginner to advanced Japanese.", color = Muted, fontSize = 12.sp)
+                Text("Latihan acak dari bank Kanji dan kosakata", color = Muted, fontSize = 12.sp)
             }
         }
     }
