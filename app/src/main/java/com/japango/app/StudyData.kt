@@ -262,6 +262,7 @@ object StudyData {
         "China" to "Tiongkok; Cina", "boy" to "anak laki-laki", "priest" to "pendeta; biksu",
         "uncanny" to "aneh; misterius", "weird" to "aneh", "threatening" to "mengancam",
         "horrible" to "mengerikan", "get thin" to "menjadi kurus"
+    )
 
     fun translateMeanings(values: List<String>): List<String> {
         val translated = values.map(::translateMeaning).filter { it != "Arti belum tersedia" }.distinct()
