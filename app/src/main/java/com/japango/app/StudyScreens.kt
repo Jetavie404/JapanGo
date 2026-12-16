@@ -192,14 +192,28 @@ fun RandomPracticeScreen(context: Context, level: String, onReward: (Int) -> Uni
         val vocab = StudyData.vocabulary(context, level)
         vocab.filter { it.meanings.isNotEmpty() }.forEach { item ->
             val answer = item.meanings.first()
-            val choices = (vocab.mapNotNull { it.meanings.firstOrNull() }.filter { it != answer } + answer).distinct().shuffled().take(4)
-            if (choices.size == 4) all += RandomQuestion(item.word, answer, choices, "Reading: ${item.reading} • ${item.romaji}")
+            val distractors = vocab.mapNotNull { it.meanings.firstOrNull() }
+                .filter { it.isNotBlank() && it != answer }
+                .distinct()
+                .shuffled()
+                .take(3)
+            val choices = (distractors + answer).distinct().shuffled()
+            if (choices.size == 4 && answer in choices) {
+                all += RandomQuestion(item.word, answer, choices, "Reading: ${item.reading} • ${item.romaji}")
+            }
         }
         val kanji = StudyData.kanji(context, level)
         kanji.filter { it.meanings.isNotEmpty() }.forEach { item ->
             val answer = item.meanings.first()
-            val choices = (kanji.mapNotNull { it.meanings.firstOrNull() }.filter { it != answer } + answer).distinct().shuffled().take(4)
-            if (choices.size == 4) all += RandomQuestion(item.character, answer, choices, "On: ${item.onyomi.take(2).joinToString()} • Kun: ${item.kunyomi.take(2).joinToString()}")
+            val distractors = kanji.mapNotNull { it.meanings.firstOrNull() }
+                .filter { it.isNotBlank() && it != answer }
+                .distinct()
+                .shuffled()
+                .take(3)
+            val choices = (distractors + answer).distinct().shuffled()
+            if (choices.size == 4 && answer in choices) {
+                all += RandomQuestion(item.character, answer, choices, "On: ${item.onyomi.take(2).joinToString()} • Kun: ${item.kunyomi.take(2).joinToString()}")
+            }
         }
         all.shuffled().take(10)
     }
